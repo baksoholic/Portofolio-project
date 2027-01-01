@@ -1,0 +1,228 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   educatech.my.id — Linear / Vercel-Inspired Design Tokens
+   Dark-first (#09090B Obsidian Zinc) with Light Mode toggle (#FAFAFA)
+   Brand Accent: Electric Indigo (#6366F1) -> Violet (#8B5CF6) & Cyan (#06B6D4)
+   NO emerald / gold institutional colors.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+  --radius: 0.75rem;
+  --font-plus-jakarta-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-inter: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-jetbrains-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Light Mode tokens */
+  --background: 0 0% 98%;          /* #FAFAFA */
+  --foreground: 240 10% 3.9%;      /* #09090B */
+  --card: 0 0% 100%;               /* #FFFFFF */
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+  --primary: 239 84% 60%;          /* #4F46E5 -> #6366F1 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 4.8% 95.9%;     /* #F4F4F5 */
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 38%; /* High contrast >= 4.5:1 */
+  --accent: 192 91% 36%;           /* Crisp Cyan dark for contrast on light */
+  --accent-foreground: 0 0% 100%;
+  --destructive: 347 77% 50%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 5.9% 90%;          /* #E4E4E7 */
+  --input: 240 5.9% 84%;
+  --ring: 239 84% 67%;             /* #6366F1 */
+  --surface-subtle: #F4F4F5;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-border: #E4E4E7;
+  --spotlight-color: rgba(99, 102, 241, 0.12);
+  --scrollbar-track: #F4F4F5;
+  --scrollbar-thumb: #A1A1AA;
+
+  accent-color: #6366F1;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /* Dark Mode tokens (Default) */
+  --background: 240 10% 3.9%;      /* #09090B */
+  --foreground: 0 0% 98%;          /* #FAFAFA */
+  --card: 240 10% 7.1%;            /* #111114 */
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 7.1%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 239 84% 67%;          /* #6366F1 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 5.9% 12%;       /* #1D1D21 */
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 5.9% 12%;
+  --muted-foreground: 240 5% 68%;  /* High contrast on #09090B / #111114 */
+  --accent: 189 94% 43%;           /* #06B6D4 Crisp Cyan */
+  --accent-foreground: 240 10% 3.9%;
+  --destructive: 347 77% 58%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 5% 17%;            /* Subtle hairline */
+  --input: 240 5% 22%;
+  --ring: 189 94% 43%;             /* Cyan focus ring */
+  --surface-subtle: #141418;
+  --surface-glass: rgba(17, 17, 20, 0.72);
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --spotlight-color: rgba(99, 102, 241, 0.16);
+  --scrollbar-track: #09090B;
+  --scrollbar-thumb: #3F3F46;
+}
+
+:root.light {
+  color-scheme: light;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
+
+* {
+  @apply border-border;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  @apply font-display tracking-tight;
+}
+
+/* Visible high-contrast keyboard focus */
+:focus-visible {
+  outline: 2px solid #6366F1;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: #22D3EE;
+}
+
+/* Prevent scroll chaining behind modal dialogs */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Glassmorphism & Brand Gradients */
+.glass-surface {
+  background: var(--surface-glass);
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.text-brand-gradient {
+  background: linear-gradient(120deg, #6366F1 0%, #8B5CF6 50%, #06B6D4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+}
+
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--card));
+  border: 1px solid var(--surface-border);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.bento-card:hover::before {
+  opacity: 1;
+}
+
+.bento-card:hover {
+  border-color: rgba(99, 102, 241, 0.38);
+}
+
+/* Responsive accessible table wrapper */
+.data-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* Subtle grid overlay for sections */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Print invoice styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #09090B !important;
+  }
+}
+
+/* High contrast mode safety */
+@media (forced-colors: active) {
+  .bento-card,
+  .glass-surface {
+    border: 1px solid CanvasText;
+  }
+}

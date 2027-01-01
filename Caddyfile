@@ -1,0 +1,45 @@
+# ==============================================================================
+# Caddyfile — Default Path-Based Routing for educatech.my.id
+# Automatic HTTPS via Let's Encrypt / ZeroSSL
+# For local Docker HTTP testing, set CADDY_DOMAIN=":80" or "localhost"
+# ==============================================================================
+
+{
+	email {$CADDY_EMAIL:admin@educatech.my.id}
+	admin off
+}
+
+www.{$CADDY_DOMAIN:educatech.my.id} {
+	redir https://{$CADDY_DOMAIN:educatech.my.id}{uri} permanent
+}
+
+{$CADDY_DOMAIN:educatech.my.id} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Health check endpoint
+	handle /api/health {
+		reverse_proxy web:3000
+	}
+
+	# Main portfolio, CMS (/admin), Checkout API, and ALL 7 isolated demo sandboxes (/demo/<slug>)
+	reverse_proxy web:3000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

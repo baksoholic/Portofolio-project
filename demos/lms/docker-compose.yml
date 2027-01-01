@@ -1,0 +1,72 @@
+services:
+  mongo:
+    # MongoDB 4.4 does not require CPU AVX instructions (compatible with older CPUs/VPS)
+    image: mongo:4.4
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: ${DB_NAME:-lms_demo_isolated}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://lms.educatech.my.id}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-8}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://lms.educatech.my.id}
+      LOCAL_STORAGE_DIR: /app/uploads
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-admin.demo@educatech.my.id}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD}
+      SUPERADMIN_NAME: ${SUPERADMIN_NAME:-Super Admin Educatech LMS}
+      SUPERADMIN_RESET_PASSWORD: ${SUPERADMIN_RESET_PASSWORD:-false}
+      HRMS_SSO_URL: ${HRMS_SSO_URL:-https://hrms.educatech.my.id}
+      HRMS_CLIENT_ID: ${HRMS_CLIENT_ID:-educatech-lms-demo}
+      HRMS_CLIENT_SECRET: ${HRMS_CLIENT_SECRET:-}
+      HRMS_JWT_SECRET: ${HRMS_JWT_SECRET}
+      HRMS_CALLBACK_URL: ${HRMS_CALLBACK_URL:-https://lms.educatech.my.id/api/auth/hrms/callback}
+      HRMS_TRAINING_SYNC_URL: ${HRMS_TRAINING_SYNC_URL:-}
+      HRMS_SYNC_SECRET: ${HRMS_SYNC_SECRET:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      GOOGLE_DRIVE_REFRESH_TOKEN: ${GOOGLE_DRIVE_REFRESH_TOKEN:-}
+      GOOGLE_DRIVE_FOLDER_ID: ${GOOGLE_DRIVE_FOLDER_ID:-}
+      SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD:-}
+      WEBHOOK_CRON_SECRET: ${WEBHOOK_CRON_SECRET}
+    volumes:
+      - uploads_data:/app/uploads
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # Exposed on localhost only — Cloudflare Tunnel routes HTTPS traffic here.
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+
+  # Optional: run Cloudflare Tunnel directly via Docker with:
+  #   docker compose --profile tunnel up -d --build
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+
+volumes:
+  mongo_data:
+  uploads_data:

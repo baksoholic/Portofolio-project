@@ -1,0 +1,91 @@
+# ==============================================================================
+# docker-compose.yml — Unified Bundling for educatech.my.id
+# Jalankan seluruh sistem (Portfolio + Admin CMS + PostgreSQL + 7 Demo Sandbox
+# + Caddy HTTPS Reverse Proxy) dengan satu perintah:
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# Untuk pengujian lokal tanpa DNS domain publik, set di .env:
+#   CADDY_DOMAIN=":80"
+#   NEXT_PUBLIC_APP_URL="http://localhost"
+# ==============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: educatech_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-educatech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMe_StrongDb2027!}
+      POSTGRES_DB: ${POSTGRES_DB:-educatech_db}
+    volumes:
+      - educatech_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-educatech} -d ${POSTGRES_DB:-educatech_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - educatech_net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DB_PROVIDER: postgresql
+    container_name: educatech_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-educatech}:${POSTGRES_PASSWORD:-ChangeMe_StrongDb2027!}@postgres:5432/${POSTGRES_DB:-educatech_db}?schema=public
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://educatech.my.id}
+      NEXT_PUBLIC_APP_DOMAIN: ${NEXT_PUBLIC_APP_DOMAIN:-educatech.my.id}
+      PAYMENT_MODE: ${PAYMENT_MODE:-mock}
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - educatech_net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: educatech_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CADDY_DOMAIN: ${CADDY_DOMAIN:-educatech.my.id}
+      CADDY_EMAIL: ${CADDY_EMAIL:-admin@educatech.my.id}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - educatech_net
+
+volumes:
+  educatech_pg_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  educatech_net:
+    driver: bridge

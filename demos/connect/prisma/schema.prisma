@@ -1,0 +1,593 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique // SUPERADMIN, YAYASAN, KEPALA_UNIT, KEPALA_BIDANG
+  description String?
+  users       User[]
+
+  @@map("roles")
+}
+
+model Unit {
+  id             String          @id @default(uuid())
+  externalId     String?         @unique @map("external_id") // ID / ObjectId dari HRMS (MongoDB)
+  code           String          @unique // e.g., "TKIT_UNIT_A", "SDIT_UNIT_A", "BID_PENDIDIKAN"
+  name           String
+  category       String          @default("UNIT") // "YAYASAN", "BIDANG", "SATGAS", "UNIT"
+  parentId       String?         @map("parent_id")
+  isActive       Boolean         @default(true) @map("is_active")
+  source         String          @default("LOCAL") // "LOCAL" atau "HRMS"
+  syncedAt       DateTime?       @map("synced_at")
+  parent         Unit?           @relation("UnitHierarchy", fields: [parentId], references: [id])
+  children       Unit[]          @relation("UnitHierarchy")
+  users          User[]
+  documents      Document[]
+  bidangKpis     KpiIndicator[]  @relation("KpiBidang")
+  unitKpis       KpiIndicator[]  @relation("KpiUnit")
+  kpiEvaluations KpiEvaluation[]
+  workPrograms   WorkProgram[]
+  academicEvents AcademicEvent[]
+
+  @@map("units")
+}
+
+model User {
+  id                 String              @id @default(uuid())
+  externalId         String?             @unique @map("external_id") // ID / ObjectId dari HRMS (MongoDB)
+  nip                String?             @unique // Nomor Induk Pegawai dari HRMS
+  position           String?             // Jabatan dari HRMS
+  roleId             String              @map("role_id")
+  unitId             String?             @map("unit_id")
+  name               String
+  email              String              @unique
+  passwordHash       String?             @map("password_hash")
+  googleId           String?             @unique @map("google_id")
+  isEmailVerified    Boolean             @default(false) @map("is_email_verified")
+  isActive           Boolean             @default(true) @map("is_active")
+  roleLocked         Boolean             @default(false) @map("role_locked")
+  mustChangePassword Boolean             @default(false) @map("must_change_password")
+  resetToken          String?             @unique @map("reset_token")
+  resetTokenExpires   DateTime?           @map("reset_token_expires")
+  failedLoginAttempts Int                 @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?           @map("locked_until")
+  blockReason         String?             @map("block_reason")
+  blockedAt           DateTime?           @map("blocked_at")
+  subRole             String?             @map("sub_role") // Untuk Yayasan: KETUA, BENDAHARA, SEKRETARIS
+  source             String              @default("LOCAL") // "LOCAL" atau "HRMS"
+  syncedAt           DateTime?           @map("synced_at")
+  avatarUrl          String?             @map("avatar_url")
+  lastActiveAt       DateTime?           @map("last_active_at")
+  lastActivePath     String?             @map("last_active_path")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  role               Role                @relation(fields: [roleId], references: [id])
+  unit               Unit?               @relation(fields: [unitId], references: [id])
+  uploadedDocuments  Document[]          @relation("UploaderRelation")
+  approvedDocuments  Document[]          @relation("ApproverRelation")
+  grantedAccesses    DocumentAccess[]    @relation("GrantedByRelation")
+  assignedAccesses   DocumentAccess[]    @relation("TargetUserRelation")
+  notifications         Notification[]
+  emailVerifications    EmailVerification[]
+  picKpis               KpiIndicator[]          @relation("KpiPic")
+  submittedRealizations KpiRealization[]        @relation("RealizationSubmitter")
+  reviewedRealizations  KpiRealization[]        @relation("RealizationReviewer")
+  approvedRealizations  KpiRealization[]        @relation("RealizationApprover")
+  kpiHistories          KpiRealizationHistory[]
+  kpiEvaluations        KpiEvaluation[]
+  workPrograms          WorkProgram[]
+  approvalSteps         DocumentApprovalStep[]  @relation("StepApprover")
+  moods                 EmployeeMood[]
+  deleteRequestsSent    DocumentDeleteRequest[] @relation("DeleteRequester")
+  deleteRequestsReviewed DocumentDeleteRequest[] @relation("DeleteReviewer")
+
+  @@map("users")
+}
+
+model EmailVerification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verifications")
+}
+
+model Document {
+  id                 String           @id @default(uuid())
+  documentNumber     String           @unique @map("document_number")
+  title              String
+  description        String?
+  category           String           // SURAT_MASUK, SURAT_KELUAR, LAPORAN_BULANAN, LAPORAN_KEUANGAN, LAPORAN_KEGIATAN, LAINNYA
+  mainCategory       String?          @map("main_category") // DOKUMEN, SURAT_MASUK, SURAT_KELUAR, LAPORAN
+  subCategory        String?          @map("sub_category") // Sub-dokumen, sub-klasifikasi, kode surat (01-19), atau BULANAN|TRIWULAN|SEMESTER|TAHUNAN
+  letterTypeCode     String?          @map("letter_type_code") // "01".."19" untuk Surat Keluar
+  letterTypeAbbr     String?          @map("letter_type_abbr") // "SK", "SU", "SPm", dst.
+  numberingMode      String?          @map("numbering_mode") // "AUTO" | "MANUAL"
+  sequenceNumber     Int?             @map("sequence_number") // Nomor urut surat keluar
+  reportPeriod       String?          @map("report_period") // e.g. "Bulanan - Desember 2026", "Triwulan IV 2026"
+  documentYear       Int?             @map("document_year") // Tahun dokumen/surat
+  documentDate       DateTime?        @map("document_date") // Tanggal dokumen/surat
+  scope              String           @default("YAYASAN") // "YAYASAN" atau "INTERNAL_UNIT" (untuk Staff TU Unit)
+  isPublic           Boolean          @default(false) @map("is_public")
+  originalFilename   String           @map("original_filename")
+  storedFilename     String           @map("stored_filename")
+  gdriveFileId       String           @map("gdrive_file_id")
+  gdriveWebViewLink  String           @map("gdrive_web_view_link")
+  gdriveDownloadLink String           @map("gdrive_download_link")
+  mimeType           String           @map("mime_type")
+  fileSizeBytes      Int              @map("file_size_bytes")
+  uploaderId         String           @map("uploader_id")
+  unitId             String           @map("unit_id")
+  status             String           @default("SUBMITTED") // DRAFT, SUBMITTED, APPROVED, REJECTED
+  approvedById       String?          @map("approved_by_id")
+  approvedAt         DateTime?        @map("approved_at")
+  approvalNotes      String?          @map("approval_notes")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  uploader           User             @relation("UploaderRelation", fields: [uploaderId], references: [id])
+  approver           User?            @relation("ApproverRelation", fields: [approvedById], references: [id])
+  unit               Unit             @relation(fields: [unitId], references: [id])
+  accesses           DocumentAccess[]
+  approvalSteps      DocumentApprovalStep[]
+  deleteRequests     DocumentDeleteRequest[]
+
+  @@map("documents")
+}
+
+model LetterSequenceCounter {
+  id         String   @id @default(uuid())
+  letterCode String   @map("letter_code")
+  year       Int
+  unitScope  String   @default("YAYASAN") @map("unit_scope")
+  lastSeq    Int      @default(0) @map("last_seq")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([letterCode, year, unitScope])
+  @@map("letter_sequence_counters")
+}
+
+model DocumentAccess {
+  id          String    @id @default(uuid())
+  documentId  String    @map("document_id")
+  userId      String    @map("user_id")
+  grantedById String    @map("granted_by_id")
+  isReceived  Boolean   @default(false) @map("is_received")
+  receivedAt  DateTime? @map("received_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  document    Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user        User      @relation("TargetUserRelation", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy   User      @relation("GrantedByRelation", fields: [grantedById], references: [id])
+
+  @@unique([documentId, userId])
+  @@map("document_access")
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  title       String
+  message     String
+  type        String    // DOCUMENT_ASSIGNED, DOCUMENT_APPROVED, DOCUMENT_RECEIVED
+  referenceId String?   @map("reference_id")
+  isRead      Boolean   @default(false) @map("is_read")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  action     String   // UPLOAD, APPROVE, ASSIGN_ACCESS, MARK_RECEIVED, LOGIN
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  details    String?
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  group     String   @default("GENERAL") // "OAUTH", "GDRIVE", "GENERAL", "SMTP", "HRMS"
+  isSecret  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@map("system_settings")
+}
+
+model HrmsSyncLog {
+  id           String   @id @default(uuid())
+  direction    String   // "WEBHOOK_INBOUND", "REST_PULL", "API_QUERY"
+  eventType    String   @map("event_type") // e.g., "user.sync", "unit.sync", "batch.sync"
+  status       String   // "SUCCESS", "PARTIAL", "FAILED"
+  recordsTotal Int      @default(0) @map("records_total")
+  recordsSaved Int      @default(0) @map("records_saved")
+  message      String?
+  payload      String?  // JSON summary
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("hrms_sync_logs")
+}
+
+// ========================================================
+// KPI Suite TRACKING SYSTEM MODELS
+// ========================================================
+
+model AcademicPeriod {
+  id          String          @id @default(uuid())
+  name        String          @unique // e.g., "2026/2027"
+  label       String          // e.g., "Tahun Pelajaran 2026/2027 (Juli 2026 - Juni 2027)"
+  startDate   DateTime        @map("start_date")
+  endDate     DateTime        @map("end_date")
+  isActive    Boolean         @default(false) @map("is_active")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  indicators   KpiIndicator[]
+  realizations KpiRealization[]
+  evaluations    KpiEvaluation[]
+  workPrograms   WorkProgram[]
+  academicEvents AcademicEvent[]
+
+  @@map("academic_periods")
+}
+
+model AcademicEvent {
+  id          String          @id @default(uuid())
+  externalId  String?         @unique @map("external_id")
+  source      String          @default("LOCAL") // LOCAL, GOOGLE_CALENDAR, GOOGLE_HOLIDAY
+  title       String
+  description String?
+  category    String          @default("KEGIATAN_AKADEMIK") // KEGIATAN_AKADEMIK, LIBUR_NASIONAL, LIBUR_SEKOLAH, UJIAN_ASESMEN, RAPOR_WISUDA, RAPAT_YAYASAN, DEADLINE_KPI, LAINNYA
+  startDate   DateTime        @map("start_date")
+  endDate     DateTime        @map("end_date")
+  isAllDay    Boolean         @default(true) @map("is_all_day")
+  unitId      String?         @map("unit_id")
+  periodId    String?         @map("period_id")
+  createdById String?         @map("created_by_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  unit   Unit?           @relation(fields: [unitId], references: [id])
+  period AcademicPeriod? @relation(fields: [periodId], references: [id])
+
+  @@map("academic_events")
+}
+
+model DocumentType {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  direction   String   @default("BOTH") // MASUK, KELUAR, BOTH
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("document_types")
+}
+
+model StrategicPerspective {
+  id          String         @id @default(uuid())
+  code        String         @unique // LEADERSHIP, LEARNING, QURAN_CHARACTER, HUMAN_CAPITAL, QUALITY_SYSTEM, DIGITAL, FINANCIAL, GROWTH
+  name        String
+  description String?
+  sortOrder   Int            @default(0) @map("sort_order")
+  indicators  KpiIndicator[]
+
+  @@map("strategic_perspectives")
+}
+
+model KpiCategory {
+  id          String         @id @default(uuid())
+  name        String         @unique
+  description String?
+  indicators  KpiIndicator[]
+
+  @@map("kpi_categories")
+}
+
+model KpiIndicator {
+  id                String                @id @default(uuid())
+  code              String                // e.g., "KPI-EDU-01"
+  name              String
+  description       String?
+  periodId          String                @map("period_id")
+  perspectiveId     String                @map("perspective_id")
+  categoryId        String?               @map("category_id")
+  bidangId          String?               @map("bidang_id")
+  unitId            String?               @map("unit_id")
+  picId             String?               @map("pic_id")
+  measurementUnit   String                @default("%") @map("measurement_unit") // %, Orang, Dokumen, Rupiah, Skor, Kegiatan
+  annualTarget      Float                 @map("annual_target")
+  q1Target          Float                 @default(0) @map("q1_target")
+  q2Target          Float                 @default(0) @map("q2_target")
+  q3Target          Float                 @default(0) @map("q3_target")
+  q4Target          Float                 @default(0) @map("q4_target")
+  weight            Float                 @default(10) // Bobot KPI (%)
+  indicatorType     String                @default("HIGHER_IS_BETTER") @map("indicator_type") // HIGHER_IS_BETTER, LOWER_IS_BETTER, QUALITATIVE, MILESTONE
+  direction         String                @default("POSITIVE") // POSITIVE, NEGATIVE
+  calculationMethod String?               @map("calculation_method")
+  dataSource        String?               @map("data_source")
+  strategicLevel    String                @default("KPI") @map("strategic_level") // ROADMAP_2035, STA, ETBSC, ATP_BIDANG, ATP_UNIT, KPI
+  isActive          Boolean               @default(true) @map("is_active")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  period            AcademicPeriod        @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  perspective       StrategicPerspective  @relation(fields: [perspectiveId], references: [id])
+  category          KpiCategory?          @relation(fields: [categoryId], references: [id])
+  bidang            Unit?                 @relation("KpiBidang", fields: [bidangId], references: [id])
+  unit              Unit?                 @relation("KpiUnit", fields: [unitId], references: [id])
+  pic               User?                 @relation("KpiPic", fields: [picId], references: [id])
+  realizations      KpiRealization[]
+  workPrograms      WorkProgramKpi[]
+
+  @@unique([code, periodId])
+  @@map("kpi_indicators")
+}
+
+model KpiRealization {
+  id               String                  @id @default(uuid())
+  indicatorId      String                  @map("indicator_id")
+  periodId         String                  @map("period_id")
+  quarter          Int                     // 1, 2, 3, 4
+  targetValue      Float                   @map("target_value")
+  realizationValue Float?                  @map("realization_value")
+  achievementPct   Float                   @default(0) @map("achievement_pct")
+  weightedScore    Float                   @default(0) @map("weighted_score")
+  statusColor      String                  @default("GRAY") @map("status_color") // GREEN, YELLOW, RED, GRAY
+  workflowStatus   String                  @default("DRAFT") @map("workflow_status") // DRAFT, SUBMITTED, REVIEWED, APPROVED
+  achievementNote  String?                 @map("achievement_note")
+  obstacleNote     String?                 @map("obstacle_note")
+  followUpPlan     String?                 @map("follow_up_plan")
+  evidenceUrl      String?                 @map("evidence_url")
+  evidenceFilename String?                 @map("evidence_filename")
+  reviewNote       String?                 @map("review_note")
+  submittedById    String?                 @map("submitted_by_id")
+  reviewedById     String?                 @map("reviewed_by_id")
+  approvedById     String?                 @map("approved_by_id")
+  submittedAt      DateTime?               @map("submitted_at")
+  reviewedAt       DateTime?               @map("reviewed_at")
+  approvedAt       DateTime?               @map("approved_at")
+  createdAt        DateTime                @default(now()) @map("created_at")
+  updatedAt        DateTime                @updatedAt @map("updated_at")
+
+  indicator        KpiIndicator            @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  period           AcademicPeriod          @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  submittedBy      User?                   @relation("RealizationSubmitter", fields: [submittedById], references: [id])
+  reviewedBy       User?                   @relation("RealizationReviewer", fields: [reviewedById], references: [id])
+  approvedBy       User?                   @relation("RealizationApprover", fields: [approvedById], references: [id])
+  histories        KpiRealizationHistory[]
+
+  @@unique([indicatorId, periodId, quarter])
+  @@map("kpi_realizations")
+}
+
+model KpiRealizationHistory {
+  id            String         @id @default(uuid())
+  realizationId String         @map("realization_id")
+  userId        String         @map("user_id")
+  previousValue Float?         @map("previous_value")
+  newValue      Float?         @map("new_value")
+  action        String         // INPUT, UPDATE, SUBMIT, REVIEW, REVISE, APPROVE, REOPEN
+  note          String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  realization   KpiRealization @relation(fields: [realizationId], references: [id], onDelete: Cascade)
+  user          User           @relation(fields: [userId], references: [id])
+
+  @@map("kpi_realization_histories")
+}
+
+model KpiEvaluation {
+  id               String         @id @default(uuid())
+  unitId           String         @map("unit_id")
+  periodId         String         @map("period_id")
+  quarter          Int            // 1, 2, 3, 4
+  summaryAnalysis  String         @map("summary_analysis")
+  obstacleAnalysis String?        @map("obstacle_analysis")
+  recommendation   String?
+  evaluatorId      String         @map("evaluator_id")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  unit             Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  period           AcademicPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  evaluator        User           @relation(fields: [evaluatorId], references: [id])
+
+  @@unique([unitId, periodId, quarter])
+  @@map("kpi_evaluations")
+}
+
+model WorkProgram {
+  id               String           @id @default(uuid())
+  name             String
+  objective        String
+  successIndicator String           @map("success_indicator")
+  target           String
+  timeline         String
+  budget           Float?
+  status           String           @default("NOT_STARTED") // NOT_STARTED, IN_PROGRESS, COMPLETED, DELAYED, NOT_EXECUTED
+  realizationPct   Float            @default(0) @map("realization_pct")
+  evidenceUrl      String?          @map("evidence_url")
+  unitId           String           @map("unit_id")
+  periodId         String           @map("period_id")
+  picId            String?          @map("pic_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  unit             Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  period           AcademicPeriod   @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  pic              User?            @relation(fields: [picId], references: [id])
+  kpis             WorkProgramKpi[]
+
+  @@map("work_programs")
+}
+
+model WorkProgramKpi {
+  id            String       @id @default(uuid())
+  workProgramId String       @map("work_program_id")
+  indicatorId   String       @map("indicator_id")
+
+  workProgram   WorkProgram  @relation(fields: [workProgramId], references: [id], onDelete: Cascade)
+  indicator     KpiIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+
+  @@unique([workProgramId, indicatorId])
+  @@map("work_program_kpis")
+}
+
+// ========================================================
+// ALUR PERSETUJUAN BERJENJANG (MULTI-STAGE APPROVAL FLOW)
+// ========================================================
+
+model ApprovalFlow {
+  id               String   @id @default(uuid())
+  documentCategory String   @map("document_category") // SURAT_MASUK, SURAT_KELUAR, LAPORAN_KEUANGAN, PROPOSAL, dll
+  stepOrder        Int      @map("step_order")
+  stepName         String   @map("step_name") // e.g., "Verifikasi Kabid", "Persetujuan Sekretaris", "Approval Ketua Yayasan"
+  approverRole     String   @map("approver_role") // KEPALA_BIDANG, YAYASAN, SUPERADMIN
+  approverSubRole  String?  @map("approver_sub_role") // KETUA, BENDAHARA, SEKRETARIS (opsional)
+  approverUserId   String?  @map("approver_user_id") // Opsional jika ditujukan ke user spesifik
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([documentCategory])
+  @@map("approval_flows")
+}
+
+model DocumentApprovalStep {
+  id              String    @id @default(uuid())
+  documentId      String    @map("document_id")
+  stepOrder       Int       @map("step_order")
+  stepName        String    @map("step_name")
+  approverRole    String    @map("approver_role")
+  approverSubRole String?   @map("approver_sub_role")
+  approverUserId  String?   @map("approver_user_id")
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  notes           String?
+  actedAt         DateTime? @map("acted_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  document        Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  approver        User?     @relation("StepApprover", fields: [approverUserId], references: [id])
+
+  @@unique([documentId, stepOrder])
+  @@map("document_approval_steps")
+}
+
+model EmployeeMood {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  mood      String   // VERY_HAPPY, HAPPY, NEUTRAL, TIRED, STRESSED
+  note      String?
+  moodDate  String   @map("mood_date") // Format YYYY-MM-DD (Asia/Jakarta)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moodDate])
+  @@index([moodDate])
+  @@map("employee_moods")
+}
+
+// ========================================================
+// PETA ASSET TANAH MILIK YAYASAN
+// ========================================================
+
+model LandAsset {
+  id               String   @id @default(uuid())
+  assetNumber      Int?     @map("asset_number")
+  name             String
+  assetType        String   @default("Tanah") @map("asset_type")
+  location         String?
+  areaSqm          Float?   @map("area_sqm")
+  valuation        Float?
+  ownershipStatus  String?  @map("ownership_status")
+  ownershipNumber  String?  @map("ownership_number")
+  scanDocumentName String?  @map("scan_document_name")
+  scanDocumentUrl  String?  @map("scan_document_url")
+  action           String?
+  priority         String?
+  progressStatus   String   @default("Belum Dimulai") @map("progress_status")
+  targetCompletion String?  @map("target_completion")
+  gmapsInput       String?  @map("gmaps_input")
+  bhumiUrl         String?  @map("bhumi_url")
+  notes            String?
+  createdById      String?  @map("created_by_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("land_assets")
+}
+
+// ========================================================
+// PELAPORAN KEUANGAN KERUMAHTANGGAAN (KAS RT YAYASAN)
+// ========================================================
+
+model HouseholdTransaction {
+  id              String   @id @default(uuid())
+  rowNumber       Int?     @map("row_number")
+  type            String   // "INCOME" | "EXPENSE"
+  transactionDate DateTime @map("transaction_date")
+  category        String   // e.g. "Snack Rapat", "Perjalanan Dinas", "Tf Operasional"
+  description     String
+  amount          Float
+  notes           String?
+  receiptName     String?  @map("receipt_name")
+  receiptUrl      String?  @map("receipt_url")
+  receiptFileId   String?  @map("receipt_file_id")
+  source          String   @default("MANUAL") // "EXCEL_IMPORT" | "MANUAL" | "MOBILE_CAMERA"
+  createdById     String?  @map("created_by_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([type, transactionDate])
+  @@index([category])
+  @@map("household_transactions")
+}
+
+model DocumentDeleteRequest {
+  id           String    @id @default(uuid())
+  documentId   String    @map("document_id")
+  requesterId  String    @map("requester_id")
+  reason       String
+  status       String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewedById String?   @map("reviewed_by_id")
+  reviewNotes  String?   @map("review_notes")
+  reviewedAt   DateTime? @map("reviewed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  document     Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  requester    User      @relation("DeleteRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  reviewer     User?     @relation("DeleteReviewer", fields: [reviewedById], references: [id])
+
+  @@index([documentId, status])
+  @@map("document_delete_requests")
+}

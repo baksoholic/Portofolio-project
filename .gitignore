@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local database & uploads
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
+prisma/data/
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Logs & misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+educatech-bundle.tar.gz
+.DS_Store
+Thumbs.db
+
+# Isolated demo runtime artifacts (NEVER commit installed envs/logs/DBs/secrets)
+/demos/.venv/
+/demos/.logs/
+/demos/**/.env
+/demos/**/.env.local
+/demos/**/.env.docker
+/demos/**/.env.production
+/demos/**/__pycache__/
+/demos/**/*.pyc
+/demos/**/vendor/
+/demos/**/node_modules/
+/demos/**/.next/
+/demos/**/dist/
+/demos/**/build/
+/demos/**/uploads/
+/demos/**/.tools/
+/demos/**/*.db
+/demos/**/*.db-journal
+/demos/**/*.db-shm
+/demos/**/*.db-wal
+/demos/**/*.sqlite
+/demos/approval/bootstrap/cache/*.php
+/demos/approval/storage/framework/cache/data/*
+/demos/approval/storage/framework/sessions/*
+/demos/approval/storage/framework/views/*
+/demos/approval/storage/logs/*.log
+/demos/approval/public/storage
+/demos/approval/public/hot
+
+# Original production project folders (kept untouched & isolated from portfolio app)
+/Portofolio-project/
+/approve-it/
+/btq-ummi-app/
+/Catering-app/
+/guru-manager-pro/
+/lms-thi-pro/
+/THI-Connect/
+/thi-mini-erp/
+/thi-workspace-landingpage/

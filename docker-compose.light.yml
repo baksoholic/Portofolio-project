@@ -1,0 +1,368 @@
+# ==============================================================================
+# docker-compose.light.yml — Standalone Hemat RAM untuk Server yang Sudah Aktif
+#
+# Dirancang khusus untuk server Ubuntu 2 vCPU / 8 GB RAM / 52 GB disk kosong
+# yang SUDAH menjalankan container produksi lain (tanpa bentrok port 80/443):
+#   - TIDAK membind port 80/443 (siap disambungkan ke Cloudflare Tunnel / Nginx)
+#   - 1 MongoDB demo bersama (4 DB terpisah) + WiredTiger cache cap 0.5 GB
+#   - Approval demo memakai SQLite + sync queue (tanpa MySQL/Redis/Reverb baru)
+#   - Seluruh service memakai `mem_limit` agar aplikasi produksi tetap aman
+#   - Seluruh port host hanya terikat ke `127.0.0.1` (bukan 0.0.0.0)
+#
+# Cara pakai di Ubuntu:
+#   1. cp .env.example .env   (isi secret kuat & NEXT_PUBLIC_APP_URL=https://educatech.my.id)
+#   2. Build satu per satu agar RAM tidak lonjak:
+#        docker compose -f docker-compose.light.yml build web
+#        docker compose -f docker-compose.light.yml build demo-connect-app
+#        docker compose -f docker-compose.light.yml build demo-hrms-backend demo-hrms-frontend
+#        docker compose -f docker-compose.light.yml build demo-lms-backend demo-lms-frontend
+#        docker compose -f docker-compose.light.yml build demo-catering-backend demo-catering-frontend
+#        docker compose -f docker-compose.light.yml build demo-erp-backend demo-erp-frontend
+#        docker compose -f docker-compose.light.yml build demo-approval-app
+#   3. Jalankan:
+#        docker compose -f docker-compose.light.yml up -d
+#      (Atau tambah `--profile live-stacks` untuk mengaktifkan 6 aplikasi demo asli)
+#   4. Bersihkan build cache supaya disk tetap lega:
+#        docker builder prune -f
+#
+# Mapping Cloudflare Tunnel / Nginx ke 127.0.0.1:
+#   educatech.my.id          -> http://127.0.0.1:3080
+#   hrms.educatech.my.id     -> http://127.0.0.1:3101
+#   connect.educatech.my.id  -> http://127.0.0.1:3102
+#   lms.educatech.my.id      -> http://127.0.0.1:3103
+#   catering.educatech.my.id -> http://127.0.0.1:3104
+#   erp.educatech.my.id      -> http://127.0.0.1:3105
+#   approval.educatech.my.id -> http://127.0.0.1:3106
+#   quran.educatech.my.id    -> http://127.0.0.1:3080/demo/quran-learning
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # Core Portfolio + Admin CMS + PostgreSQL (default selalu aktif)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: educatech_postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-educatech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
+      POSTGRES_DB: ${POSTGRES_DB:-educatech_db}
+    volumes:
+      - educatech_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-educatech} -d ${POSTGRES_DB:-educatech_db}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - educatech_light_net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DB_PROVIDER: postgresql
+    container_name: educatech_web
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-educatech}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-educatech_db}?schema=public
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://educatech.my.id}
+      NEXT_PUBLIC_APP_DOMAIN: ${NEXT_PUBLIC_APP_DOMAIN:-educatech.my.id}
+      PAYMENT_MODE: ${PAYMENT_MODE:-mock}
+    ports:
+      - "127.0.0.1:3080:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks:
+      - educatech_light_net
+
+  # ----------------------------------------------------------------------------
+  # Shared Isolated Demo MongoDB (hemat ±1–1.5 GB RAM dibanding 4 container)
+  # ----------------------------------------------------------------------------
+  demo-mongo-shared:
+    image: mongo:7.0
+    container_name: educatech_demo_mongo
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 512m
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25", "--bind_ip_all"]
+    volumes:
+      - demo_shared_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      demo_hrms_net:
+        aliases: ["mongodb"]
+      demo_lms_net:
+        aliases: ["mongo"]
+      demo_catering_net:
+        aliases: ["mongo"]
+      demo_erp_net:
+        aliases: ["erp-mongo"]
+
+  # 1. HRMS (demos/hrms) -> 127.0.0.1:3101
+  demo-hrms-backend:
+    build:
+      context: ./demos/hrms/backend
+      dockerfile: Dockerfile
+    container_name: demo_hrms_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      MONGO_URL: mongodb://mongodb:27017
+      DB_NAME: hrms_demo_isolated
+      APP_NAME: hrms-demo
+      STORAGE_MODE: local
+      LOCAL_STORAGE_DIR: /app/uploads
+      ADMIN_EMAIL: admin.demo@educatech.my.id
+      ADMIN_PASSWORD: ${DEMO_DEFAULT_PASSWORD:-DemoUser#2027}
+      DEMO_PASSWORD: ${DEMO_DEFAULT_PASSWORD:-DemoUser#2027}
+      ENABLE_DEMO_ACCOUNTS: "true"
+      CORS_ORIGINS: "https://hrms.educatech.my.id,https://educatech.my.id"
+    volumes:
+      - demo_hrms_uploads:/app/uploads
+    depends_on:
+      demo-mongo-shared:
+        condition: service_healthy
+    networks:
+      demo_hrms_net:
+        aliases: ["backend"]
+
+  demo-hrms-frontend:
+    build:
+      context: ./demos/hrms/frontend
+      dockerfile: Dockerfile
+    container_name: demo_hrms_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "127.0.0.1:3101:80"
+    depends_on:
+      - demo-hrms-backend
+    networks:
+      - demo_hrms_net
+
+  # 2. Connect Suite (demos/connect) -> 127.0.0.1:3102 (SQLite terisolasi)
+  demo-connect-app:
+    build:
+      context: ./demos/connect
+      dockerfile: Dockerfile
+    container_name: demo_connect_app
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      NODE_ENV: production
+      NEXTAUTH_URL: https://connect.educatech.my.id
+      NEXTAUTH_SECRET: ${DEMO_CONNECT_SECRET:-demo-connect-change-me-minimum-32-chars}
+      DATABASE_URL: file:/app/prisma/data/demo_isolated.db
+    ports:
+      - "127.0.0.1:3102:3000"
+    volumes:
+      - demo_connect_data:/app/prisma/data
+      - demo_connect_uploads:/app/public/uploads
+    networks:
+      - educatech_light_net
+
+  # 3. LMS (demos/lms) -> 127.0.0.1:3103
+  demo-lms-backend:
+    build:
+      context: ./demos/lms/backend
+      dockerfile: Dockerfile
+    container_name: demo_lms_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: lms_demo_isolated
+      CORS_ORIGINS: https://lms.educatech.my.id
+      COOKIE_SECURE: "true"
+      PUBLIC_BASE_URL: https://lms.educatech.my.id
+      LOCAL_STORAGE_DIR: /app/uploads
+      SUPERADMIN_EMAIL: admin.lms@educatech.my.id
+      SUPERADMIN_PASSWORD: ${DEMO_DEFAULT_PASSWORD:-DemoUser#2027}
+      HRMS_JWT_SECRET: ${DEMO_LMS_JWT_SECRET:-demo-lms-jwt-isolated-secret-change-me}
+      WEBHOOK_CRON_SECRET: ${DEMO_LMS_CRON_SECRET:-demo-lms-cron-secret-change-me}
+    volumes:
+      - demo_lms_uploads:/app/uploads
+    depends_on:
+      demo-mongo-shared:
+        condition: service_healthy
+    networks:
+      demo_lms_net:
+        aliases: ["backend"]
+
+  demo-lms-frontend:
+    build:
+      context: ./demos/lms/frontend
+      dockerfile: Dockerfile
+    container_name: demo_lms_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "127.0.0.1:3103:80"
+    depends_on:
+      - demo-lms-backend
+    networks:
+      - demo_lms_net
+
+  # 4. Catering (demos/catering) -> 127.0.0.1:3104
+  demo-catering-backend:
+    build:
+      context: ./demos/catering/backend
+      dockerfile: Dockerfile
+    container_name: demo_catering_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: catering_demo_isolated
+      CORS_ORIGINS: https://catering.educatech.my.id
+      JWT_SECRET: ${DEMO_CATERING_JWT_SECRET:-demo-catering-jwt-secret-change-me}
+      ADMIN_EMAIL: admin.catering@educatech.my.id
+      ADMIN_PASSWORD: ${DEMO_DEFAULT_PASSWORD:-DemoUser#2027}
+    depends_on:
+      demo-mongo-shared:
+        condition: service_healthy
+    networks:
+      demo_catering_net:
+        aliases: ["backend"]
+
+  demo-catering-frontend:
+    build:
+      context: ./demos/catering/frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: ""
+    container_name: demo_catering_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "127.0.0.1:3104:80"
+    depends_on:
+      - demo-catering-backend
+    networks:
+      - demo_catering_net
+
+  # 5. Mini-ERP (demos/mini-erp) -> 127.0.0.1:3105
+  demo-erp-backend:
+    build:
+      context: ./demos/mini-erp/backend
+      dockerfile: Dockerfile
+    container_name: demo_erp_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      MONGO_URL: mongodb://erp-mongo:27017
+      DB_NAME: erp_demo_isolated
+      CORS_ORIGINS: https://erp.educatech.my.id
+      DEMO_DEFAULT_PASSWORD: ${DEMO_DEFAULT_PASSWORD:-DemoUser#2027}
+    depends_on:
+      demo-mongo-shared:
+        condition: service_healthy
+    networks:
+      demo_erp_net:
+        aliases: ["erp-backend"]
+
+  demo-erp-frontend:
+    build:
+      context: ./demos/mini-erp/frontend
+      dockerfile: Dockerfile
+    container_name: demo_erp_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "127.0.0.1:3105:80"
+    depends_on:
+      - demo-erp-backend
+    networks:
+      - demo_erp_net
+
+  # 6. Approval (demos/approval) -> 127.0.0.1:3106
+  #    Override entrypoint agar tidak menunggu MySQL; pakai SQLite + sync queue
+  demo-approval-app:
+    build:
+      context: ./demos/approval
+      dockerfile: Dockerfile
+    container_name: demo_approval_app
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    mem_limit: 256m
+    entrypoint: []
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /var/www/storage/framework/cache /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/storage/app/public /var/www/storage/logs
+        touch /var/www/storage/database.sqlite
+        php artisan migrate --force
+        php artisan db:seed --force || true
+        php artisan storage:link || true
+        exec php artisan serve --host=0.0.0.0 --port=8000
+    environment:
+      APP_NAME: "ApproveFlow Demo"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${DEMO_APPROVAL_APP_KEY:?DEMO_APPROVAL_APP_KEY wajib diisi (base64:...)}
+      APP_URL: https://approval.educatech.my.id
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/storage/database.sqlite
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      BROADCAST_CONNECTION: log
+      FILESYSTEM_DISK: local
+      MAIL_MAILER: log
+    ports:
+      - "127.0.0.1:3106:8000"
+    volumes:
+      - demo_approval_storage:/var/www/storage
+    networks:
+      - educatech_light_net
+
+volumes:
+  educatech_pg_data:
+  demo_shared_mongo_data:
+  demo_hrms_uploads:
+  demo_connect_data:
+  demo_connect_uploads:
+  demo_lms_uploads:
+  demo_approval_storage:
+
+networks:
+  educatech_light_net:
+    driver: bridge
+  demo_hrms_net:
+    driver: bridge
+  demo_lms_net:
+    driver: bridge
+  demo_catering_net:
+    driver: bridge
+  demo_erp_net:
+    driver: bridge

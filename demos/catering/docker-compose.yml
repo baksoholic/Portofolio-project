@@ -1,0 +1,73 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: catering-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - catering-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: catering-backend
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: ${DB_NAME:-catering_demo_isolated}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin.catering@educatech.my.id}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      GDRIVE_CLIENT_ID: ${GDRIVE_CLIENT_ID:-}
+      GDRIVE_CLIENT_SECRET: ${GDRIVE_CLIENT_SECRET:-}
+      GDRIVE_REFRESH_TOKEN: ${GDRIVE_REFRESH_TOKEN:-}
+      GDRIVE_FOLDER_ID: ${GDRIVE_FOLDER_ID:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - catering-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: ""
+    container_name: catering-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+    networks:
+      - catering-net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: catering-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - frontend
+    networks:
+      - catering-net
+
+volumes:
+  mongo_data:
+
+networks:
+  catering-net:
+    driver: bridge

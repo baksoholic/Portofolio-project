@@ -1,0 +1,133 @@
+{
+  "name": "Nusantara Catering Demo (NCD) Catering Ops",
+  "description": "Sistem ERP katering pabrik dan korporat terintegrasi dengan landing page publik; admin kantor & staf logistik dapur pada desktop dan tablet/ponsel.",
+  "build_now": "Choose the smallest useful set of features from the user's scope that delivers the fastest aha moment through a complete core workflow, honoring explicit user priorities.",
+  "tokens": {
+    "colors": {
+      "primary": "#047857",
+      "on-primary": "#ffffff",
+      "primary-container": "#ecfdf5",
+      "on-primary-container": "#065f46",
+      "background": "#f8fafc",
+      "surface": "#ffffff",
+      "surface-container": "#f1f5f9",
+      "on-surface": "#0f172a",
+      "on-surface-variant": "#475569",
+      "outline": "#64748b",
+      "outline-variant": "#e2e8f0",
+      "error": "#b91c1c",
+      "on-error": "#ffffff",
+      "error-container": "#fef2f2",
+      "on-error-container": "#991b1b",
+      "success-container": "#f0fdf4",
+      "on-success-container": "#166534",
+      "warning-container": "#fffbeb",
+      "on-warning-container": "#92400e",
+      "info-container": "#eff6ff",
+      "on-info-container": "#1e40af",
+      "chart-1": "#047857",
+      "chart-2": "#b45309",
+      "chart-3": "#0284c7",
+      "chart-4": "#6366f1"
+    },
+    "typography": {
+      "headline-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "24px", "fontWeight": 600, "lineHeight": 1.25},
+      "headline-md": {"fontFamily": "Plus Jakarta Sans", "fontSize": "18px", "fontWeight": 600, "lineHeight": 1.35},
+      "body-md": {"fontFamily": "Plus Jakarta Sans", "fontSize": "14px", "fontWeight": 400, "lineHeight": 1.5},
+      "label-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "14px", "fontWeight": 500, "lineHeight": 1.4},
+      "label-md": {"fontFamily": "Plus Jakarta Sans", "fontSize": "12px", "fontWeight": 500, "lineHeight": 1.4},
+      "number-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "28px", "fontWeight": 600, "lineHeight": 1.2, "fontFeature": "tnum"},
+      "body-lg": {"fontFamily": "Plus Jakarta Sans", "fontSize": "16px", "fontWeight": 400, "lineHeight": 1.6},
+      "display-lg": {"fontFamily": "Cinzel Decorative", "fontSize": "40px", "fontWeight": 600, "lineHeight": 1.15}
+    },
+    "rounded": {
+      "sm": "4px",
+      "md": "8px",
+      "lg": "12px",
+      "full": "9999px"
+    },
+    "spacing": {
+      "base": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "32px",
+      "control": "36px",
+      "row": "44px",
+      "content-max": "1280px"
+    },
+    "components": {
+      "button-primary": {"backgroundColor": "{colors.primary}", "textColor": "{colors.on-primary}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "button-secondary": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "input": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "nav-item-active": {"backgroundColor": "{colors.primary-container}", "textColor": "{colors.on-primary-container}", "rounded": "{rounded.md}"},
+      "table-header": {"backgroundColor": "{colors.surface-container}", "textColor": "{colors.on-surface-variant}", "height": "40px"},
+      "table-row": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "height": "{spacing.row}"},
+      "badge-status": {"backgroundColor": "{colors.success-container}", "textColor": "{colors.on-success-container}", "rounded": "{rounded.full}"}
+    }
+  },
+  "guidelines": {
+    "overview": [
+      "Category: Food service & corporate catering; sub-category: factory & institutional contract catering with daily ops, inventory, and B2B receivables.",
+      "Users and usage: Direktur & Admin Keuangan managing corporate invoices, cash book, and P&L at desktop desks; Staf Dapur/Logistik recording daily grocery receipts and stock opname on tablets or phones.",
+      "What suits it: Clean high-density Indonesian business UI; structured ledger tables with tabular Rupiah amounts; quick filters for customer accounts; printable official invoices with letterhead (Kop Surat) and PPh 2%.",
+      "Concept: Nota Timbangan & Buku Besar Dapur — clean industrial food-ops ledger with emerald seal and crisp corporate stamp lines. Brand moment: Hero banner with gold-trimmed emerald accents and authenticated portal with clear CV NCD insignia.",
+      "User choices: Warna hangat & terpercaya hijau emerald/emas/putih; Desain modern, bersih & profesional korporat; UI Bahasa Indonesia; Format mata uang Rupiah (Rp) dan tanggal Indonesia (DD MMM YYYY); Dokumen siap cetak PDF.",
+      "This design is deliberate: its fonts, colours, flat surfaces, spacing and calm motion take precedence over generic visual defaults."
+    ],
+    "colors": [
+      "Emerald 700 (#047857) paired with Slate grey (#0f172a, #f8fafc) and Amber/Gold 700 (#b45309) for corporate catering prestige and trusted hygiene.",
+      "The primary marks the main action, the selected item, links and focus; everything else stays neutral.",
+      "Statuses: Lunas (success), Sebagian (warning), Belum Lunas (error), Dikirim/Draft (info), Dibatalkan (neutral). Each shows its word in a pill of its container colour with on-container text."
+    ],
+    "typography": [
+      "Plus Jakarta Sans from Google Fonts at 400, 500 and 600 for all work screens: designed for modern Indonesian and international business legibility. Cinzel Decorative for the corporate catering wordmark on landing page.",
+      "Labels 12px in on-surface-variant, the smallest size used. Amounts, counts, times and prices in tabular figures, upright and right-aligned in tables; IDs and codes left-aligned. Sentence case."
+    ],
+    "layout": [
+      "Navigation: Sidebar with collapsable sections (Ringkasan, Operasional & Dapur, Penjualan & Invoice, Keuangan, Logistik & Stok, Master Data) on desktop; Top bar with responsive drawer on tablet/mobile.",
+      "Content up to 1280px with 24px gutters; each page header has its title on the left and its main button on the right; 4px spacing grid, 44px table rows, 16px card padding.",
+      "Breakpoints: desktop from 1024px; tablet 768 to 1023px; phone below 768px with sticky bottom action, tables converted to responsive stacked cards, and 44px touch targets."
+    ],
+    "elevation_and_depth": [
+      "Flat: cards and tables have a 1px outline-variant border; one soft shadow only for menus, popovers and dialogs; crisp paper contrast for printable invoice view."
+    ],
+    "shapes": [
+      "8px corners on buttons, inputs and cards; 12px on dialogs; fully round for pills and avatars."
+    ],
+    "components": [
+      "States: hover tints the surface, focus shows a 2px primary ring, disabled is dimmed, and a working button shows a spinner.",
+      "Names (PT/CV customer, nama barang beras/daging) show in full and wrap to two lines; IDs (INV/2026/03/001, 001BDP), dates (24 Mar 2026), phone numbers and amounts stay on one line in a column wide enough for them.",
+      "Tables: numbers and their header share one right edge; the header row spans the table and stays visible while scrolling; 1px row dividers; most urgent first.",
+      "Status pills fit their word on one line rather than a fixed width.",
+      "Inputs have a visible label above; search fields leave room for their icon; errors sit under the field and keep what was typed.",
+      "Filter bars hold search and up to two controls in one row; other filters sit in a Filters panel with removable chips.",
+      "Key numbers: one bordered row, label above the value, no icon circles or sparklines.",
+      "Charts: bars from zero, one series in the primary, up to six labels, none overlapping.",
+      "Icons from Lucide line-icon set; on work screens, images only from the user, otherwise initials. Motion: 150ms colour and opacity changes on hover and focus; nothing moves on its own.",
+      "Signature: 1) Surat Jalan / Pengiriman card with total porsi and tanda tangan penerima status; 2) Invoice Cetak Resmi with Kop Surat Nusantara Catering Demo, PPh 2%, and rekening BCA/Mandiri; 3) Kartu Piutang Customer running balance ledger."
+    ],
+    "dos_and_donts": [
+      "Do: one primary button per screen; empty states that say what belongs there, with a first action and the concept's small motif; Reset filters when nothing matches; 0 for zero, a dash for unknown; a screen-reader label on icon-only buttons.",
+      "Don't: cream or beige pages, gradients, glass or blur, small uppercase labels above headings, 01/02/03 section numbers, monospace labels, coloured card-edge stripes, cards inside cards, italic or serif numbers, emoji icons."
+    ]
+  },
+  "screens": [
+    "In build order; screen 1 is what the main user sees after signing in.",
+    "1. `/admin` Dashboard Eksekutif: Direktur & Admin; answers \"Bagaimana performa penjualan, pengeluaran, laba rugi, dan saldo kas hari ini?\"; 5 KPI cards (Penjualan Bulan Ini, Total Pengeluaran, Estimasi Laba Bersih, Saldo Kas, Total Piutang), grafik pendapatan vs beban, tabel 5 tagihan jatuh tempo teratas; main action Catat Transaksi.",
+    "2. `/admin/pengeluaran` Belanja & Pengeluaran Harian: Admin Keuangan & Pembelian; answers \"Berapa belanja bahan baku & operasional hari ini?\"; filter tanggal & kategori (HPP Dapur, Operasional, Gaji, Transport), form cepat input belanja + lampiran nota + toggle Masuk Logistik, tabel riwayat dengan paginasi; main action + Input Belanja.",
+    "3. `/admin/pengiriman` Pengiriman Harian & Rekap Porsi: Staf Logistik & Operasional; answers \"Berapa porsi dikirim ke masing-masing pabrik/kantor hari ini?\"; filter tanggal, selector customer (PT Surya Metalindo, PT Nusantara Steel), input shift/porsi/paket, status pengantaran, tombol cetak surat jalan; main action + Catat Pengiriman.",
+    "4. `/admin/invoice` Penagihan & Invoice Otomatis: Admin Keuangan; answers \"Invoice mana yang belum tertagih dan perlu diterbitkan?\"; rekapitulasi pengiriman jadi invoice otomatis, rincian subtotal, PPN/PPh 2% withholding, tombol Lihat/Cetak PDF Resmi; main action + Buat Invoice Baru.",
+    "5. `/admin/piutang` Pembayaran & Kartu Piutang: Admin Keuangan; answers \"Berapa sisa tagihan per customer dan riwayat pembayarannya?\"; summary total piutang, modal catat pembayaran (transfer bank/tunai), mutasi otomatis ke Buku Kas, kartu piutang detail per PT; main action Catat Pembayaran.",
+    "6. `/admin/logistik` Logistik & Stock Opname: Staf Gudang & Dapur; answers \"Berapa stok bahan baku yang tersisa dan apakah ada selisih fisik?\"; master barang (kode 001BDP, satuan kg/krg), log keluar masuk harian, form input stock opname bulanan dengan hitung otomatis selisih & penyesuaian stok; main action + Barang Masuk.",
+    "7. `/admin/laporan` Laporan Laba Rugi & Buku Kas: Direktur & Akuntan; answers \"Berapa margin laba kotor & bersih bulan ini serta aliran arus kas berjalan?\"; tab Laba Rugi (Pendapatan, HPP, Biaya Operasional, Laba Bersih) dan tab Buku Kas (saldo berjalan), tombol Export CSV & Cetak PDF; main action Cetak Laporan."
+  ],
+  "first_run": [
+    "Demo data: 8 customer korporat aktif (PT Surya Metalindo, PT Jaya Mandiri Presisi, PT Global Mitra Tekstil, RS Permata Sehat, dll.), 20 master barang dapur (001BDP Beras Premium, 002MDG Daging Sapi, 003MAM Ayam Broiler, 004MYG Minyak Goreng Sawit), 30 transaksi belanja harian, 12 invoice dengan status Lunas/Sebagian/Belum Lunas, format Rupiah Rp 12.500.000 dan tanggal 24 Mar 2026; plainly fictional names with realistic business logic.",
+    "The sign-in page shows the brand moment and the form, without sample credentials."
+  ],
+  "customer_pages": [
+    "Landing page publik `/` menampilkan profil terpercaya Nusantara Catering Demo (NCD): spesialis katering pabrik, korporat, prasmanan & nasi kotak higienis bersertifikasi Halal & Laik Sehat.",
+    "Bagian utama: Hero dengan tombol pesan via WhatsApp/Form Penawaran, Paket Katering Unggulan (Pabrik Shift, Nasi Box Eksekutif, Prasmanan Acara), Galeri Menu lezat berstandar gizi, Testimoni Klien Pabrik/Kantor, dan tombol Akses Portal Staff di navbar."
+  ]
+}

@@ -1,0 +1,24 @@
+# Keep Docker build context small and strictly isolated from upstream production folders
+node_modules
+.next
+out
+.git
+.env
+.env.*
+!.env.example
+prisma/*.db
+prisma/*.db-journal
+prisma/data
+npm-debug.log*
+
+# Exclude ALL original production project directories and separate demo stacks from main web image
+demos
+approve-it
+btq-ummi-app
+Catering-app
+guru-manager-pro
+lms-thi-pro
+THI-Connect
+thi-mini-erp
+thi-workspace-landingpage
+README.md

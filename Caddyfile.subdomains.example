@@ -1,0 +1,54 @@
+# ==============================================================================
+# Caddyfile.subdomains.example — Alternative Subdomain Routing Template
+# Use this together with `docker-compose.subdomains.yml` when running full
+# upstream containerized apps with isolated dummy databases.
+# Requires DNS A/CNAME records for each subdomain pointing to your VPS IP
+# (or a wildcard `*.educatech.my.id` DNS record).
+# ==============================================================================
+
+{
+	email {$CADDY_EMAIL:admin@educatech.my.id}
+}
+
+educatech.my.id {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+hrms.educatech.my.id {
+	encode zstd gzip
+	reverse_proxy demo-hrms-frontend:80
+}
+
+connect.educatech.my.id {
+	encode zstd gzip
+	reverse_proxy demo-connect-app:3000
+}
+
+lms.educatech.my.id {
+	encode zstd gzip
+	reverse_proxy demo-lms-frontend:80
+}
+
+catering.educatech.my.id {
+	encode zstd gzip
+	reverse_proxy demo-catering-frontend:80
+}
+
+erp.educatech.my.id {
+	encode zstd gzip
+	reverse_proxy demo-erp-frontend:80
+}
+
+approval.educatech.my.id {
+	encode zstd gzip
+	reverse_proxy demo-approval-web:80
+}
+
+# Catatan: folder btq-ummi-app belum memiliki source code lokal,
+# sehingga quran.educatech.my.id mengarah ke adapter demo Next.js bawaan.
+quran.educatech.my.id {
+	encode zstd gzip
+	rewrite * /demo/quran-learning{uri}
+	reverse_proxy web:3000
+}

@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Production PostgreSQL / Supabase schema (identical models to schema.prisma).
+// Activated automatically in Dockerfile when DB_PROVIDER=postgresql.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String    @map("password_hash")
+  role         String    @default("SUPERADMIN")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("admin_users")
+}
+
+model SiteSetting {
+  id               String   @id @default("default")
+  brandName        String   @default("Educatech") @map("brand_name")
+  domain           String   @default("educatech.my.id")
+  tagline          String   @default("Sistem Aplikasi Siap Pakai, Instalasi & Kustomisasi End-to-End")
+  heroTitle        String   @default("Bangun Infrastruktur Digital Institusi & Bisnis Lebih Cepat") @map("hero_title")
+  heroSubtitle     String   @default("Koleksi 7 sistem perangkat lunak teruji dengan demo interaktif terisolasi, siap di-deploy ke server Anda atau dikustomisasi sesuai alur kerja.") @map("hero_subtitle")
+  contactEmail     String   @default("halo@educatech.my.id") @map("contact_email")
+  whatsappNumber   String   @default("6281234567890") @map("whatsapp_number")
+  githubUrl        String   @default("https://github.com/baksoholic") @map("github_url")
+  linkedinUrl      String   @default("") @map("linkedin_url")
+  instagramUrl     String   @default("") @map("instagram_url")
+  websiteUrl       String   @default("https://educatech.my.id") @map("website_url")
+  priceDisplayMode String   @default("SHOW_PRICE") @map("price_display_mode")
+  paymentMode      String   @default("mock") @map("payment_mode")
+  heroStatsJson    String   @default("[]") @map("hero_stats_json")
+  footerNote       String   @default("Software Engineering Studio & Independent Systems Architect") @map("footer_note")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
+
+model Product {
+  id                 String           @id @default(cuid())
+  slug               String           @unique
+  name               String
+  caseStudySublabel  String?          @map("case_study_sublabel")
+  category           String
+  shortSummary       String           @map("short_summary")
+  fullDescription    String           @map("full_description")
+  featuresJson       String           @default("[]") @map("features_json")
+  modulesJson        String           @default("[]") @map("modules_json")
+  techStackJson      String           @default("[]") @map("tech_stack_json")
+  serverRequirements String           @default("VPS 2 vCPU, 4 GB RAM, 40 GB SSD, Docker & Ubuntu 22.04+") @map("server_requirements")
+  installEstimate    String           @default("2–5 hari kerja") @map("install_estimate")
+  accentToken        String           @default("indigo") @map("accent_token")
+  bentoSpan          String           @default("normal") @map("bento_span")
+  sourceFolder       String?          @map("source_folder")
+  demoAdapterType    String           @default("sandbox") @map("demo_adapter_type")
+  demoEnabled        Boolean          @default(true) @map("demo_enabled")
+  demoUrl            String           @map("demo_url")
+  status             String           @default("PUBLISHED")
+  sortOrder          Int              @default(0) @map("sort_order")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  pricingPackages    PricingPackage[]
+  orderItems         OrderItem[]
+
+  @@index([status, sortOrder])
+  @@map("products")
+}
+
+model PricingPackage {
+  id               String      @id @default(cuid())
+  productId        String?     @map("product_id")
+  name             String
+  type             String
+  description      String      @default("")
+  priceIdr         Int         @default(0) @map("price_idr")
+  compareAtPrice   Int?        @map("compare_at_price")
+  isPriceVisible   Boolean     @default(true) @map("is_price_visible")
+  deliveryEstimate String      @default("Sesuai kesepakatan") @map("delivery_estimate")
+  benefitsJson     String      @default("[]") @map("benefits_json")
+  isRecommended    Boolean     @default(false) @map("is_recommended")
+  isActive         Boolean     @default(true) @map("is_active")
+  sortOrder        Int         @default(0) @map("sort_order")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  product          Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  orderItems       OrderItem[]
+
+  @@index([productId, isActive])
+  @@map("pricing_packages")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  invoiceNumber   String      @unique @map("invoice_number")
+  customerName    String      @map("customer_name")
+  customerEmail   String      @map("customer_email")
+  customerPhone   String      @map("customer_phone")
+  organization    String      @default("")
+  notes           String      @default("")
+  subtotalIdr     Int         @default(0) @map("subtotal_idr")
+  totalIdr        Int         @default(0) @map("total_idr")
+  status          String      @default("PENDING")
+  paymentProvider String      @default("mock") @map("payment_provider")
+  paymentMethod   String?     @map("payment_method")
+  paymentToken    String?     @map("payment_token")
+  paymentUrl      String?     @map("payment_url")
+  paymentMetaJson String?     @map("payment_meta_json")
+  paidAt          DateTime?   @map("paid_at")
+  expiresAt       DateTime?   @map("expires_at")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  items           OrderItem[]
+  emailLogs       EmailLog[]
+
+  @@index([status, createdAt])
+  @@index([customerEmail])
+  @@map("orders")
+}
+
+model OrderItem {
+  id            String          @id @default(cuid())
+  orderId       String          @map("order_id")
+  productId     String?         @map("product_id")
+  packageId     String?         @map("package_id")
+  productName   String          @map("product_name")
+  packageName   String          @map("package_name")
+  packageType   String          @map("package_type")
+  unitPriceIdr  Int             @map("unit_price_idr")
+  quantity      Int             @default(1)
+  lineTotalIdr  Int             @map("line_total_idr")
+  isCustomQuote Boolean         @default(false) @map("is_custom_quote")
+
+  order         Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  package       PricingPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+
+  @@map("order_items")
+}
+
+model EmailLog {
+  id            String   @id @default(cuid())
+  orderId       String?  @map("order_id")
+  invoiceNumber String?  @map("invoice_number")
+  templateType  String   @map("template_type")
+  recipient     String
+  subject       String
+  provider      String   @default("console")
+  status        String   @default("SENT")
+  errorMessage  String?  @map("error_message")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  order         Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceNumber])
+  @@index([createdAt])
+  @@map("email_logs")
+}
+
+model FaqItem {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("faq_items")
+}

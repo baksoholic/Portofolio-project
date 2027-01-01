@@ -1,0 +1,75 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cinzel+Decorative:wght@700&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+body {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+@layer base {
+    :root {
+        --background: 210 40% 98%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 11%;
+        --primary: 161 94% 24%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 40% 96%;
+        --secondary-foreground: 222 47% 11%;
+        --muted: 210 40% 96%;
+        --muted-foreground: 215 19% 35%;
+        --accent: 152 81% 96%;
+        --accent-foreground: 163 88% 20%;
+        --destructive: 0 74% 42%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 214 32% 91%;
+        --input: 214 32% 85%;
+        --ring: 161 94% 24%;
+        --radius: 0.5rem;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+}
+
+@layer components {
+    .tnum { font-variant-numeric: tabular-nums; }
+    .tbl { @apply w-full text-sm border-collapse; }
+    .tbl thead th { @apply bg-slate-100 text-slate-600 text-xs font-medium text-left px-3 h-10 whitespace-nowrap sticky top-0 z-[1]; }
+    .tbl tbody td { @apply px-3 py-2.5 border-t border-slate-100 align-top; }
+    .tbl tbody tr:hover td { @apply bg-slate-50; }
+    .tbl tfoot td { @apply px-3 py-2.5 border-t-2 border-slate-200 font-semibold; }
+    .tbl .num { @apply text-right whitespace-nowrap tnum; }
+    .tbl th.num { @apply text-right; }
+    .gold-rule { background: #b45309; height: 2px; }
+    .wordmark { font-family: "Cinzel Decorative", serif; }
+}
+
+.reveal { animation: reveal .6s ease both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media print {
+    @page { size: A4; margin: 12mm; }
+    .no-print { display: none !important; }
+    body, .print-bg { background: #fff !important; }
+    .print-area { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .print-main { padding: 0 !important; margin: 0 !important; }
+    .tbl thead th { position: static; }
+    tr { page-break-inside: avoid; }
+}

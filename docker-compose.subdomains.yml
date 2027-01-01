@@ -1,0 +1,389 @@
+# ==============================================================================
+# docker-compose.subdomains.yml — Overlay Container 6 Aplikasi Asli Terisolasi
+#
+# PENTING — KEAMANAN & ISOLASI:
+#   - Tidak memakai volume produksi eksternal (mis. approveit_db_permanent).
+#   - Tidak membaca file .env produksi dari subfolder project.
+#   - Setiap stack punya jaringan internal sendiri agar alias upstream Nginx
+#     bawaan masing-masing proyek (backend, erp-backend, app, reverb) tidak
+#     saling bentrok — TANPA memodifikasi source code asli.
+#   - Hanya service frontend/web yang terhubung ke jaringan `educatech_net`
+#     untuk diakses Caddy.
+#
+# Jalankan di Ubuntu VPS:
+#   1. Gunakan Caddyfile.subdomains.example sebagai Caddyfile (atau sesuaikan)
+#   2. Pastikan DNS A/CNAME subdomain mengarah ke IP VPS
+#   3. Jalankan:
+#      docker compose -f docker-compose.yml -f docker-compose.subdomains.yml --profile live-stacks up -d --build
+#   4. Jalankan seed dummy masing-masing container jika DB baru (lihat README.md)
+#   5. Ubah demoUrl di /admin/products ke https://<sub >.educatech.my.id
+#
+# Catatan Audit:
+#   - btq-ummi-app kosong (0 commit lokal), sehingga quran.educatech.my.id
+#     tetap dilayani oleh adapter demo Next.js bawaan di /demo/quran-learning.
+# ==============================================================================
+
+services:
+  # --------------------------------------------------------------------------
+  # 1. HRMS (demos/hrms) -> hrms.educatech.my.id
+  #    nginx.conf memanggil http://backend:8000
+  # --------------------------------------------------------------------------
+  demo-hrms-mongo:
+    image: mongo:7.0
+    container_name: demo_hrms_mongo
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    volumes:
+      - demo_hrms_mongo_data:/data/db
+    networks:
+      demo_hrms_net:
+        aliases: ["mongodb"]
+
+  demo-hrms-backend:
+    build:
+      context: ./demos/hrms/backend
+      dockerfile: Dockerfile
+    container_name: demo_hrms_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongodb:27017
+      DB_NAME: hrms_demo_isolated
+      APP_NAME: hrms-demo
+      STORAGE_MODE: local
+      LOCAL_STORAGE_DIR: /app/uploads
+      ADMIN_EMAIL: admin.demo@educatech.my.id
+      ADMIN_PASSWORD: DemoUser#2027
+      DEMO_PASSWORD: DemoUser#2027
+      ENABLE_DEMO_ACCOUNTS: "true"
+      CORS_ORIGINS: "https://hrms.educatech.my.id,https://educatech.my.id"
+    volumes:
+      - demo_hrms_uploads:/app/uploads
+    depends_on:
+      - demo-hrms-mongo
+    networks:
+      demo_hrms_net:
+        aliases: ["backend"]
+
+  demo-hrms-frontend:
+    build:
+      context: ./demos/hrms/frontend
+      dockerfile: Dockerfile
+    container_name: demo_hrms_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    depends_on:
+      - demo-hrms-backend
+    networks:
+      - demo_hrms_net
+      - educatech_net
+
+  # --------------------------------------------------------------------------
+  # 2. Connect Suite (demos/connect) -> connect.educatech.my.id
+  #    SQLite demo terisolasi (auto-push + ensure-seed bawaan Dockerfile)
+  # --------------------------------------------------------------------------
+  demo-connect-app:
+    build:
+      context: ./demos/connect
+      dockerfile: Dockerfile
+    container_name: demo_connect_app
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXTAUTH_URL: https://connect.educatech.my.id
+      NEXTAUTH_SECRET: ${DEMO_CONNECT_SECRET:-demo-connect-secret-change-me-32chars}
+      DATABASE_URL: file:/app/prisma/data/demo_isolated.db
+    volumes:
+      - demo_connect_data:/app/prisma/data
+      - demo_connect_uploads:/app/public/uploads
+    networks:
+      - educatech_net
+
+  # --------------------------------------------------------------------------
+  # 3. Modern LMS (demos/lms) -> lms.educatech.my.id
+  #    nginx.conf memanggil http://backend:8001
+  # --------------------------------------------------------------------------
+  demo-lms-mongo:
+    image: mongo:4.4
+    container_name: demo_lms_mongo
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    volumes:
+      - demo_lms_mongo_data:/data/db
+    networks:
+      demo_lms_net:
+        aliases: ["mongo"]
+
+  demo-lms-backend:
+    build:
+      context: ./demos/lms/backend
+      dockerfile: Dockerfile
+    container_name: demo_lms_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: lms_demo_isolated
+      CORS_ORIGINS: https://lms.educatech.my.id
+      COOKIE_SECURE: "true"
+      PUBLIC_BASE_URL: https://lms.educatech.my.id
+      LOCAL_STORAGE_DIR: /app/uploads
+      SUPERADMIN_EMAIL: admin.lms@educatech.my.id
+      SUPERADMIN_PASSWORD: DemoUser#2027
+      HRMS_JWT_SECRET: demo-lms-jwt-isolated-secret
+      WEBHOOK_CRON_SECRET: demo-lms-cron-secret
+    volumes:
+      - demo_lms_uploads:/app/uploads
+    depends_on:
+      - demo-lms-mongo
+    networks:
+      demo_lms_net:
+        aliases: ["backend"]
+
+  demo-lms-frontend:
+    build:
+      context: ./demos/lms/frontend
+      dockerfile: Dockerfile
+    container_name: demo_lms_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    depends_on:
+      - demo-lms-backend
+    networks:
+      - demo_lms_net
+      - educatech_net
+
+  # --------------------------------------------------------------------------
+  # 4. Catering App (demos/catering) -> catering.educatech.my.id
+  #    nginx.conf memanggil http://backend:8000
+  # --------------------------------------------------------------------------
+  demo-catering-mongo:
+    image: mongo:7
+    container_name: demo_catering_mongo
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    volumes:
+      - demo_catering_mongo_data:/data/db
+    networks:
+      demo_catering_net:
+        aliases: ["mongo"]
+
+  demo-catering-backend:
+    build:
+      context: ./demos/catering/backend
+      dockerfile: Dockerfile
+    container_name: demo_catering_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: catering_demo_isolated
+      CORS_ORIGINS: https://catering.educatech.my.id
+      JWT_SECRET: demo-catering-isolated-jwt-secret
+      ADMIN_EMAIL: admin.catering@educatech.my.id
+      ADMIN_PASSWORD: DemoUser#2027
+    depends_on:
+      - demo-catering-mongo
+    networks:
+      demo_catering_net:
+        aliases: ["backend"]
+
+  demo-catering-frontend:
+    build:
+      context: ./demos/catering/frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: ""
+    container_name: demo_catering_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    depends_on:
+      - demo-catering-backend
+    networks:
+      - demo_catering_net
+      - educatech_net
+
+  # --------------------------------------------------------------------------
+  # 5. Mini-ERP (demos/mini-erp) -> erp.educatech.my.id
+  #    nginx.conf memanggil http://erp-backend:8001
+  # --------------------------------------------------------------------------
+  demo-erp-mongo:
+    image: mongo:7
+    container_name: demo_erp_mongo
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    volumes:
+      - demo_erp_mongo_data:/data/db
+    networks:
+      demo_erp_net:
+        aliases: ["erp-mongo"]
+
+  demo-erp-backend:
+    build:
+      context: ./demos/mini-erp/backend
+      dockerfile: Dockerfile
+    container_name: demo_erp_backend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://erp-mongo:27017
+      DB_NAME: erp_demo_isolated
+      CORS_ORIGINS: https://erp.educatech.my.id
+    depends_on:
+      - demo-erp-mongo
+    networks:
+      demo_erp_net:
+        aliases: ["erp-backend"]
+
+  demo-erp-frontend:
+    build:
+      context: ./demos/mini-erp/frontend
+      dockerfile: Dockerfile
+    container_name: demo_erp_frontend
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    depends_on:
+      - demo-erp-backend
+    networks:
+      - demo_erp_net
+      - educatech_net
+
+  # --------------------------------------------------------------------------
+  # 6. Approval Workflow (demos/approval) -> approval.educatech.my.id
+  #    nginx/default.conf memanggil fastcgi_pass app:9000 & reverb:8080
+  #    Volume static_assets wajib dishare ke /var/www/public-shared & /var/www/public
+  # --------------------------------------------------------------------------
+  demo-approval-mysql:
+    image: mysql:8.0
+    container_name: demo_approval_mysql
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: approval_demo_isolated
+      MYSQL_ROOT_PASSWORD: demo_root_password_isolated
+      MYSQL_USER: demo_user
+      MYSQL_PASSWORD: demo_password_isolated
+    volumes:
+      - demo_approval_mysql_data:/var/lib/mysql
+    networks:
+      demo_approval_net:
+        aliases: ["mysql"]
+
+  demo-approval-redis:
+    image: redis:7-alpine
+    container_name: demo_approval_redis
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    networks:
+      demo_approval_net:
+        aliases: ["redis"]
+
+  demo-approval-app:
+    build:
+      context: ./demos/approval
+      dockerfile: Dockerfile
+    container_name: demo_approval_app
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      APP_NAME: "Approval Demo"
+      APP_ENV: staging
+      APP_DEBUG: "false"
+      APP_KEY: ${DEMO_APPROVAL_APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      APP_URL: https://approval.educatech.my.id
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: approval_demo_isolated
+      DB_USERNAME: demo_user
+      DB_PASSWORD: demo_password_isolated
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: redis
+      FILESYSTEM_DISK: local
+      REVERB_APP_ID: demo-app
+      REVERB_APP_KEY: demo-local-key
+      REVERB_APP_SECRET: demo-local-secret
+      REVERB_HOST: reverb
+      REVERB_PORT: "8080"
+      REVERB_SCHEME: http
+    volumes:
+      - demo_approval_storage:/var/www/storage
+      - demo_approval_static:/var/www/public-shared
+    depends_on:
+      - demo-approval-mysql
+      - demo-approval-redis
+    networks:
+      demo_approval_net:
+        aliases: ["app"]
+
+  demo-approval-reverb:
+    build:
+      context: ./demos/approval
+      dockerfile: Dockerfile
+    container_name: demo_approval_reverb
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    environment:
+      APP_KEY: ${DEMO_APPROVAL_APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: approval_demo_isolated
+      DB_USERNAME: demo_user
+      DB_PASSWORD: demo_password_isolated
+      REDIS_HOST: redis
+      REVERB_APP_ID: demo-app
+      REVERB_APP_KEY: demo-local-key
+      REVERB_APP_SECRET: demo-local-secret
+      REVERB_HOST: 0.0.0.0
+      REVERB_PORT: "8080"
+    command: php artisan reverb:start
+    depends_on:
+      - demo-approval-mysql
+      - demo-approval-redis
+    networks:
+      demo_approval_net:
+        aliases: ["reverb"]
+
+  demo-approval-web:
+    image: nginx:alpine
+    container_name: demo_approval_web
+    profiles: ["live-stacks"]
+    restart: unless-stopped
+    volumes:
+      - demo_approval_static:/var/www/public:ro
+      - demo_approval_storage:/var/www/storage:ro
+      - ./demos/approval/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - demo-approval-app
+      - demo-approval-reverb
+    networks:
+      - demo_approval_net
+      - educatech_net
+
+volumes:
+  demo_hrms_mongo_data:
+  demo_hrms_uploads:
+  demo_connect_data:
+  demo_connect_uploads:
+  demo_lms_mongo_data:
+  demo_lms_uploads:
+  demo_catering_mongo_data:
+  demo_erp_mongo_data:
+  demo_approval_mysql_data:
+  demo_approval_storage:
+  demo_approval_static:
+
+networks:
+  demo_hrms_net:
+    driver: bridge
+  demo_lms_net:
+    driver: bridge
+  demo_catering_net:
+    driver: bridge
+  demo_erp_net:
+    driver: bridge
+  demo_approval_net:
+    driver: bridge

@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # ========================================================
+  # Web Application Service (Next.js + Prisma)
+  # ========================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: thi_connect_app
+    restart: always
+    ports:
+      - "${PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - NODE_ENV=production
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:?NEXTAUTH_SECRET wajib diisi di file .env dengan string acak minimal 32 karakter}
+      # Database URL (Selalu gunakan volume persisten /app/prisma/data/production.db di Docker)
+      - DATABASE_URL=${DOCKER_DATABASE_URL:-file:/app/prisma/data/production.db}
+      # Google OAuth
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      # Google Drive Yayasan (OAuth 2.0 & Service Account)
+      - GDRIVE_AUTH_MODE=${GDRIVE_AUTH_MODE:-oauth}
+      - GDRIVE_OAUTH_CLIENT_ID=${GDRIVE_OAUTH_CLIENT_ID:-}
+      - GDRIVE_OAUTH_CLIENT_SECRET=${GDRIVE_OAUTH_CLIENT_SECRET:-}
+      - GDRIVE_OAUTH_REFRESH_TOKEN=${GDRIVE_OAUTH_REFRESH_TOKEN:-}
+      - GDRIVE_CLIENT_EMAIL=${GDRIVE_CLIENT_EMAIL:-}
+      - GDRIVE_PRIVATE_KEY=${GDRIVE_PRIVATE_KEY:-}
+      - GDRIVE_FOLDER_ID=${GDRIVE_FOLDER_ID:-}
+      # Integrasi HRMS (guru-manager-pro di https://hrms.educatech.my.id)
+      - HRMS_API_URL=${HRMS_API_URL:-https://hrms.educatech.my.id}
+      - HRMS_API_KEY=${HRMS_API_KEY:-}
+      - HRMS_WEBHOOK_SECRET=${HRMS_WEBHOOK_SECRET:-}
+      - HRMS_AUTO_SYNC_ENABLED=${HRMS_AUTO_SYNC_ENABLED:-true}
+      # SMTP Email
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-"Institusi Pendidikan Demo" <no-reply@educatech.my.id>}
+    volumes:
+      # Persistent storage untuk berkas fallback dan database lokal
+      - app_uploads:/app/public/uploads
+      - app_data:/app/prisma/data
+    networks:
+      - thi_network
+
+  # ========================================================
+  # Cloudflare Tunnel (untuk domain https://connect.educatech.my.id)
+  # Aktifkan dengan: docker compose --profile tunnel up -d
+  # ========================================================
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: thi_connect_tunnel
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - app
+    networks:
+      - thi_network
+
+  # ========================================================
+  # Opsional: PostgreSQL Database (Jika ingin menggunakan PostgreSQL)
+  # ========================================================
+  # db:
+  #   image: postgres:16-alpine
+  #   container_name: ypi_thi_postgres
+  #   restart: always
+  #   environment:
+  #     POSTGRES_USER: edu_admin
+  #     POSTGRES_PASSWORD: thi_secure_password_2026
+  #     POSTGRES_DB: edu_document_management
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - thi_network
+
+volumes:
+  app_uploads:
+    driver: local
+  app_data:
+    driver: local
+  # postgres_data:
+  #   driver: local
+
+networks:
+  thi_network:
+    driver: bridge
