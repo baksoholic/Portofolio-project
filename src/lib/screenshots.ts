@@ -1,51 +1,133 @@
-export interface DemoScreenshotMeta {
+export interface DemoScreenshotView {
+  id: string;
+  label: string;
   src: string;
   caption: string;
-  viewLabel: string;
+}
+
+export interface DemoScreenshotMeta {
+  views: DemoScreenshotView[];
 }
 
 const DEMO_SCREENSHOTS: Record<string, DemoScreenshotMeta> = {
   hrms: {
-    src: "/screenshots/hrms.webp",
-    caption:
-      "Antarmuka portal HRMS — manajemen pegawai, presensi, cuti bertingkat, evaluasi kinerja, dan penggajian.",
-    viewLabel: "Portal Masuk",
+    views: [
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        src: "/screenshots/hrms.webp",
+        caption:
+          "Ringkasan eksekutif HRMS: statistik jumlah pegawai, sebaran gender, unit kerja, dan rekap penggajian bulan berjalan.",
+      },
+      {
+        id: "pegawai",
+        label: "Data Pegawai",
+        src: "/screenshots/hrms-employees.webp",
+        caption:
+          "Direktori pegawai lengkap dengan filter unit, status kepegawaian, jabatan, impor CSV, dan ekspor data.",
+      },
+    ],
   },
   connect: {
-    src: "/screenshots/connect.webp",
-    caption:
-      "Antarmuka Connect Suite untuk arsip persuratan dinas, disposisi dokumen, dan pelacakan KPI kuartalan.",
-    viewLabel: "Portal Masuk",
+    views: [
+      {
+        id: "dashboard",
+        label: "Dashboard KPI",
+        src: "/screenshots/connect.webp",
+        caption:
+          "Overview Connect Suite: statistik surat masuk/keluar, tindak lanjut, analitik persuratan, dan progres capaian KPI.",
+      },
+      {
+        id: "dokumen",
+        label: "Dokumen & Surat",
+        src: "/screenshots/connect-documents.webp",
+        caption:
+          "Manajemen dokumen terpusat dengan penomoran otomatis, filter unit/bidang/periode, serta alur persetujuan.",
+      },
+    ],
   },
   lms: {
-    src: "/screenshots/lms.webp",
-    caption:
-      "Antarmuka platform LMS dengan dukungan SSO HRMS, modul video/PDF, asesmen, dan sertifikat QR.",
-    viewLabel: "Portal Masuk",
+    views: [
+      {
+        id: "analitik",
+        label: "Analitik LMS",
+        src: "/screenshots/lms.webp",
+        caption:
+          "Ringkasan pelatihan seluruh unit: rata-rata progres, skor tes kelulusan, sertifikat terbit, dan antrean review tugas.",
+      },
+      {
+        id: "kursus",
+        label: "Kelola Kursus",
+        src: "/screenshots/lms-courses.webp",
+        caption:
+          "Katalog dan manajemen kursus multi-unit lengkap dengan modul video/PDF, batas waktu, serta pratinjau materi.",
+      },
+    ],
   },
   catering: {
-    src: "/screenshots/catering.webp",
-    caption:
-      "Halaman profil publik katering korporat & pabrik lengkap dengan navigasi katalog menu dan pemesanan.",
-    viewLabel: "Halaman Publik",
+    views: [
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        src: "/screenshots/catering.webp",
+        caption:
+          "Dashboard eksekutif katering: penjualan, pengeluaran dapur, estimasi laba bersih, tren 6 bulan, dan invoice belum lunas.",
+      },
+      {
+        id: "pengiriman",
+        label: "Pengiriman Harian",
+        src: "/screenshots/catering-deliveries.webp",
+        caption:
+          "Rekap pengiriman porsi harian per customer dan paket menu dengan validasi sebelum ditarik menjadi invoice.",
+      },
+    ],
   },
   "mini-erp": {
-    src: "/screenshots/mini-erp.webp",
-    caption:
-      "Antarmuka panel manajemen unit usaha Mini-ERP: POS retail, katering, pembiayaan, dan akuntansi terpadu.",
-    viewLabel: "Portal Masuk",
+    views: [
+      {
+        id: "dashboard",
+        label: "Dashboard KPI",
+        src: "/screenshots/mini-erp.webp",
+        caption:
+          "Konsolidasi omzet, laba bersih, saldo kas/bank, grafik pendapatan 6 bulan, dan kinerja setiap unit usaha.",
+      },
+      {
+        id: "pos",
+        label: "POS Kasir",
+        src: "/screenshots/mini-erp-pos.webp",
+        caption:
+          "Antarmuka kasir retail cepat dengan pencarian/scan barcode, diskon member, e-voucher, dan multi-metode bayar.",
+      },
+    ],
   },
   approval: {
-    src: "/screenshots/approval.webp",
-    caption:
-      "Antarmuka sistem workflow persetujuan dokumen multi-level dengan form builder dinamis dan audit trail.",
-    viewLabel: "Portal Masuk",
+    views: [
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        src: "/screenshots/approval.webp",
+        caption:
+          "Ringkasan workflow persetujuan: jumlah form aktif, total pengajuan, antrean review, tren 7 hari, dan distribusi status.",
+      },
+      {
+        id: "forms",
+        label: "Kelola Form",
+        src: "/screenshots/approval-forms.webp",
+        caption:
+          "Daftar template formulir dinamis aktif lengkap dengan jumlah pengajuan, status publikasi, dan pengelolaan alur.",
+      },
+    ],
   },
   "quran-learning": {
-    src: "/screenshots/quran-learning.webp",
-    caption:
-      "Dashboard halaqah & mutaba'ah setoran santri lengkap dengan evaluasi makhraj, tajwid, dan progres capaian.",
-    viewLabel: "Dashboard",
+    views: [
+      {
+        id: "dashboard",
+        label: "Halaqah & Mutaba'ah",
+        src: "/screenshots/quran-learning.webp",
+        caption:
+          "Dashboard pengelolaan pembelajaran Qur'an: statistik santri, input setoran harian, evaluasi makhraj/tajwid, dan log terbaru.",
+      },
+    ],
   },
 };
 

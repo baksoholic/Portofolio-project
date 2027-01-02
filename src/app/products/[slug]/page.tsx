@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -15,6 +14,7 @@ import { CartDrawer } from "@/components/storefront/cart-drawer";
 import { Footer } from "@/components/storefront/footer";
 import { OpenDemoButton } from "@/components/storefront/open-demo-button";
 import { ProductPackagesClient } from "@/components/storefront/product-packages-client";
+import { ProductScreenshotCard } from "@/components/storefront/product-screenshot-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getProductBySlug, getPublishedProducts, getSiteSettings } from "@/lib/queries";
@@ -137,24 +137,10 @@ export default async function ProductDetailPage({
 
         {/* Screenshot Preview Card (No Demo Link) */}
         {screenshot && (
-          <section className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
-            <div className="flex items-center justify-between gap-3 border-b border-border bg-secondary/50 px-4 py-2.5">
-              <span className="text-xs font-semibold text-foreground">
-                Pratinjau Antarmuka
-              </span>
-              <Badge variant="outline" className="font-mono text-[10px] shrink-0">
-                {screenshot.viewLabel}
-              </Badge>
-            </div>
-            <Image
-              src={screenshot.src}
-              alt={`Tangkapan layar ${product.name}`}
-              width={1280}
-              height={800}
-              priority
-              className="block aspect-[16/10] w-full bg-zinc-950 object-cover object-top"
-            />
-          </section>
+          <ProductScreenshotCard
+            productName={product.name}
+            views={screenshot.views}
+          />
         )}
 
         {/* Features & Modules */}

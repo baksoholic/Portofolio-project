@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getDemoScreenshot } from "@/lib/screenshots";
+import { getDemoScreenshot, type DemoScreenshotView } from "@/lib/screenshots";
 import { cn } from "@/lib/utils";
 
 export interface GalleryProduct {
@@ -42,21 +42,21 @@ function shortLabel(name: string): string {
 export function DemoGallery({ products }: DemoGalleryProps) {
   const cardRefs = React.useRef<Array<HTMLElement | null>>([]);
   const [activeIndex, setActiveIndex] = React.useState(0);
-  const [lightboxItem, setLightboxItem] = React.useState<{
+  const [activeViewBySlug, setActiveViewBySlug] = React.useState<Record<string, number>>({});
+  const [lightbox, setLightbox] = React.useState<{
+    slug: string;
     name: string;
     category: string;
-    viewLabel: string;
-    src: string;
-    caption: string;
-    slug: string;
+    views: DemoScreenshotView[];
+    viewIdx: number;
   } | null>(null);
 
   const slides = React.useMemo(() => {
     return products
       .map((product) => {
-        const shot = getDemoScreenshot(product.slug);
-        if (!shot) return null;
-        return { product, shot };
+        const meta = getDemoScreenshot(product.slug);
+        if (!meta || meta.views.length === 0) return null;
+        return { product, views: meta.views };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
   }, [products]);
@@ -105,6 +105,8 @@ export function DemoGallery({ products }: DemoGalleryProps) {
 
   if (slides.length === 0) return null;
 
+  const currentLightboxView = lightbox ? lightbox.views[lightbox.viewIdx] ?? lightbox.views[0] : null;
+
   return (
     <section
       id="galeri"
@@ -122,7 +124,7 @@ export function DemoGallery({ products }: DemoGalleryProps) {
               Tampilan Nyata <span className="text-brand-gradient">Setiap Aplikasi</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Gulir ke bawah untuk melihat tumpukan pratinjau antarmuka dari seluruh sistem. Klik gambar untuk memperbesar tampilan layar penuh.
+              Gulir untuk meninjau dashboard dan halaman operasional utama dari seluruh sistem. Pilih tab pada kartu untuk berpindah antar tampilan modul.
             </p>
 
             {/* Desktop Vertical Index */}
@@ -173,10 +175,12 @@ export function DemoGallery({ products }: DemoGalleryProps) {
           {/* Right Column: Sticky Stacking Cards */}
           <div className="lg:col-span-8">
             <div className="flex flex-col">
-              {slides.map(({ product, shot }, idx) => {
+              {slides.map(({ product, views }, idx) => {
                 const isLast = idx === slides.length - 1;
                 const isActive = idx === activeIndex;
                 const topOffsetPx = 76 + Math.min(idx, 6) * 10;
+                const viewIdx = activeViewBySlug[product.slug] ?? 0;
+                const currentView = views[viewIdx] ?? views[0];
 
                 return (
                   <article
@@ -198,7 +202,7 @@ export function DemoGallery({ products }: DemoGalleryProps) {
                     )}
                   >
                     {/* Minimal Header Bar (No URL / No Demo Link) */}
-                    <div className="flex items-center justify-between gap-3 border-b border-border bg-secondary/50 px-4 py-2.5 sm:px-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/50 px-4 py-2.5 sm:px-5">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="font-mono text-xs font-semibold text-cyan-700 dark:text-cyan-400 tabular-nums shrink-0">
                           {String(idx + 1).padStart(2, "0")}
@@ -207,20 +211,55 @@ export function DemoGallery({ products }: DemoGalleryProps) {
                           {product.name}
                         </h3>
                       </div>
+
                       <div className="flex items-center gap-2 shrink-0">
-                        <Badge variant="outline" className="hidden sm:inline-flex font-mono text-[10px]">
-                          {shot.viewLabel}
-                        </Badge>
+                        {views.length > 1 ? (
+                          <div
+                            role="tablist"
+                            aria-label={`Tampilan modul ${product.name}`}
+                            className="inline-flex items-center rounded-lg border border-border bg-background/80 p-0.5"
+                          >
+                            {views.map((v, vIdx) => {
+                              const selected = vIdx === viewIdx;
+                              return (
+                                <button
+                                  key={v.id}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={selected}
+                                  onClick={() =>
+                                    setActiveViewBySlug((prev) => ({
+                                      ...prev,
+                                      [product.slug]: vIdx,
+                                    }))
+                                  }
+                                  className={cn(
+                                    "whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors",
+                                    selected
+                                      ? "bg-indigo-600 text-white shadow-sm"
+                                      : "text-muted-foreground hover:text-foreground"
+                                  )}
+                                >
+                                  {v.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <Badge variant="outline" className="hidden sm:inline-flex font-mono text-[10px]">
+                            {currentView.label}
+                          </Badge>
+                        )}
+
                         <button
                           type="button"
                           onClick={() =>
-                            setLightboxItem({
+                            setLightbox({
+                              slug: product.slug,
                               name: product.name,
                               category: product.category,
-                              viewLabel: shot.viewLabel,
-                              src: shot.src,
-                              caption: shot.caption,
-                              slug: product.slug,
+                              views,
+                              viewIdx,
                             })
                           }
                           aria-label={`Perbesar tangkapan layar ${product.name}`}
@@ -235,24 +274,24 @@ export function DemoGallery({ products }: DemoGalleryProps) {
                     <button
                       type="button"
                       onClick={() =>
-                        setLightboxItem({
+                        setLightbox({
+                          slug: product.slug,
                           name: product.name,
                           category: product.category,
-                          viewLabel: shot.viewLabel,
-                          src: shot.src,
-                          caption: shot.caption,
-                          slug: product.slug,
+                          views,
+                          viewIdx,
                         })
                       }
-                      aria-label={`Lihat pratinjau penuh ${product.name}`}
+                      aria-label={`Lihat pratinjau penuh ${product.name} — ${currentView.label}`}
                       className="group relative block aspect-[16/10] w-full overflow-hidden bg-zinc-950 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
                     >
                       <Image
-                        src={shot.src}
-                        alt={`Tangkapan layar ${product.name}`}
+                        key={currentView.src}
+                        src={currentView.src}
+                        alt={`Tangkapan layar ${product.name} (${currentView.label})`}
                         width={1280}
                         height={800}
-                        priority={idx === 0}
+                        priority={idx === 0 && viewIdx === 0}
                         className="block h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                       <span
@@ -272,9 +311,12 @@ export function DemoGallery({ products }: DemoGalleryProps) {
                           <Badge variant={getBadgeVariant(product.accentToken)}>
                             {product.category}
                           </Badge>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {currentView.label}
+                          </span>
                         </div>
                         <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                          {shot.caption}
+                          {currentView.caption}
                         </p>
                       </div>
 
@@ -294,34 +336,71 @@ export function DemoGallery({ products }: DemoGalleryProps) {
       </div>
 
       {/* Fullscreen Screenshot Lightbox (No Demo Link) */}
-      <Dialog open={lightboxItem !== null} onOpenChange={(open) => !open && setLightboxItem(null)}>
+      <Dialog open={lightbox !== null} onOpenChange={(open) => !open && setLightbox(null)}>
         <DialogContent className="max-w-5xl p-4 sm:p-6">
-          {lightboxItem && (
+          {lightbox && currentLightboxView && (
             <>
               <DialogHeader className="pr-8">
-                <DialogTitle className="font-display text-lg sm:text-xl">
-                  {lightboxItem.name}
-                </DialogTitle>
-                <DialogDescription className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                  <span>{lightboxItem.category}</span>
-                  <span aria-hidden="true">•</span>
-                  <span>{lightboxItem.viewLabel}</span>
-                  <span aria-hidden="true">•</span>
-                  <span>{lightboxItem.caption}</span>
-                </DialogDescription>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <DialogTitle className="font-display text-lg sm:text-xl">
+                      {lightbox.name}
+                    </DialogTitle>
+                    <DialogDescription className="mt-1 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                      <span>{lightbox.category}</span>
+                      <span aria-hidden="true">•</span>
+                      <span>{currentLightboxView.label}</span>
+                    </DialogDescription>
+                  </div>
+
+                  {lightbox.views.length > 1 && (
+                    <div
+                      role="tablist"
+                      aria-label="Pilih tampilan layar penuh"
+                      className="inline-flex items-center rounded-lg border border-border bg-secondary/60 p-0.5"
+                    >
+                      {lightbox.views.map((v, vIdx) => {
+                        const selected = vIdx === lightbox.viewIdx;
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={selected}
+                            onClick={() =>
+                              setLightbox((prev) => (prev ? { ...prev, viewIdx: vIdx } : prev))
+                            }
+                            className={cn(
+                              "whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                              selected
+                                ? "bg-indigo-600 text-white shadow-sm"
+                                : "text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {v.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </DialogHeader>
               <div className="mt-2 overflow-hidden rounded-xl border border-border bg-zinc-950">
                 <Image
-                  src={lightboxItem.src}
-                  alt={`Tangkapan layar penuh ${lightboxItem.name}`}
+                  key={currentLightboxView.src}
+                  src={currentLightboxView.src}
+                  alt={`Tangkapan layar penuh ${lightbox.name} (${currentLightboxView.label})`}
                   width={1280}
                   height={800}
                   className="block aspect-[16/10] w-full object-cover object-top"
                 />
               </div>
-              <div className="mt-3 flex justify-end">
-                <Button size="sm" variant="outline" asChild>
-                  <Link href={`/products/${lightboxItem.slug}`} onClick={() => setLightboxItem(null)}>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {currentLightboxView.caption}
+                </p>
+                <Button size="sm" variant="outline" asChild className="shrink-0 self-start sm:self-center">
+                  <Link href={`/products/${lightbox.slug}`} onClick={() => setLightbox(null)}>
                     Lihat Detail Produk
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
