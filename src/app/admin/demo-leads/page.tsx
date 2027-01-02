@@ -39,8 +39,11 @@ interface DemoLeadRow {
 }
 
 function escapeCsvCell(value: string): string {
-  const safe = value.replace(/"/g, '""');
-  return `"${safe}"`;
+  const str = String(value ?? "");
+  const trimmedStart = str.replace(/^[ ]+/, "");
+  const neutralized =
+    /^[=+\-@\t\r]/.test(str) || /^[=+\-@\t\r]/.test(trimmedStart) ? `'${str}` : str;
+  return `"${neutralized.replace(/"/g, '""')}"`;
 }
 
 export default function AdminDemoLeadsPage() {

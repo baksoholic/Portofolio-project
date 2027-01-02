@@ -3,5 +3,12 @@ import { clearAdminSessionCookie } from "@/lib/auth";
 
 export async function POST() {
   await clearAdminSessionCookie();
-  return NextResponse.json({ ok: true });
+  return NextResponse.json(
+    { ok: true },
+    {
+      headers: {
+        "Clear-Site-Data": '"cookies", "storage", "cache"',
+      },
+    }
+  );
 }

@@ -11,12 +11,12 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
+    console.error("GET /api/health database error:", err);
     return NextResponse.json(
       {
         status: "degraded",
         service: "educatech.my.id",
         database: "disconnected",
-        error: err instanceof Error ? err.message : "Database error",
       },
       { status: 503 }
     );

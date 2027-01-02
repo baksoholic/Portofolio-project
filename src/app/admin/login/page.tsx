@@ -18,9 +18,11 @@ function LoginFormInner() {
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
@@ -34,7 +36,9 @@ function LoginFormInner() {
       router.push(nextPath.startsWith("/admin") ? nextPath : "/admin");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gagal login.");
+      const msg = err instanceof Error ? err.message : "Gagal login.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -59,19 +63,26 @@ function LoginFormInner() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form method="POST" onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="admin-email">Email Admin</Label>
             <Input
               id="admin-email"
+              name="email"
               type="email"
               required
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
+              enterKeyHint="next"
+              aria-invalid={Boolean(errorMsg)}
+              aria-describedby={errorMsg ? "login-error" : undefined}
               placeholder="admin@educatech.my.id"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
             />
           </div>
 
@@ -80,12 +91,19 @@ function LoginFormInner() {
             <div className="relative">
               <Input
                 id="admin-password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 required
                 autoComplete="current-password"
+                enterKeyHint="done"
+                aria-invalid={Boolean(errorMsg)}
+                aria-describedby={errorMsg ? "login-error" : undefined}
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
                 className="pr-10"
               />
               <button
@@ -99,6 +117,16 @@ function LoginFormInner() {
               </button>
             </div>
           </div>
+
+          {errorMsg && (
+            <div
+              id="login-error"
+              role="alert"
+              className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-300"
+            >
+              {errorMsg}
+            </div>
+          )}
 
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading ? (

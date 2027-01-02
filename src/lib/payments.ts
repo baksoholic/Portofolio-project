@@ -1,7 +1,9 @@
 import crypto from "crypto";
+import { buildOrderPath, isAllowedMidtransRedirectUrl } from "./security";
 
 export interface PaymentCreateInput {
   invoiceNumber: string;
+  accessToken?: string;
   amountIdr: number;
   customerName: string;
   customerEmail: string;
@@ -34,16 +36,26 @@ export function isMidtransConfigured(): boolean {
 export async function createPaymentTransaction(
   input: PaymentCreateInput
 ): Promise<PaymentCreateResult> {
+  // Fail-closed: NEVER silently downgrade to mock when production mode is active
+  if (input.amountIdr > 0 && input.mode === "production" && !isMidtransConfigured()) {
+    throw new Error(
+      "Gateway pembayaran produksi belum dikonfigurasi. Mohon hubungi administrator."
+    );
+  }
+
+  const orderPath = buildOrderPath(input.invoiceNumber, input.accessToken);
   const effectiveMode: "mock" | "production" =
-    input.mode === "production" && isMidtransConfigured() ? "production" : "mock";
+    input.mode === "production" && process.env.PAYMENT_MODE !== "mock"
+      ? "production"
+      : "mock";
 
   // Custom quote orders (total Rp 0) stay on direct order confirmation without charging Snap
   if (input.amountIdr <= 0 || effectiveMode === "mock") {
-    const token = `MOCK-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+    const token = `MOCK-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
     return {
       provider: "mock",
       token,
-      redirectUrl: `${input.baseUrl}/order/${encodeURIComponent(input.invoiceNumber)}`,
+      redirectUrl: `${input.baseUrl}${orderPath}`,
       raw: {
         mode: input.amountIdr <= 0 ? "custom_quote" : "mock_sandbox",
         simulated: true,
@@ -77,7 +89,7 @@ export async function createPaymentTransaction(
       name: item.name.slice(0, 50),
     })),
     callbacks: {
-      finish: `${input.baseUrl}/order/${encodeURIComponent(input.invoiceNumber)}`,
+      finish: `${input.baseUrl}${orderPath}`,
     },
   };
 
@@ -93,9 +105,9 @@ export async function createPaymentTransaction(
 
   const data = (await res.json()) as { token?: string; redirect_url?: string; error_messages?: string[] };
 
-  if (!res.ok || !data.token || !data.redirect_url) {
+  if (!res.ok || !data.token || !data.redirect_url || !isAllowedMidtransRedirectUrl(data.redirect_url)) {
     throw new Error(
-      `Midtrans Snap error (${res.status}): ${data.error_messages?.join(", ") || "Gagal membuat transaksi"}`
+      `Midtrans Snap error (${res.status}): ${data.error_messages?.join(", ") || "Respons gateway tidak valid"}`
     );
   }
 

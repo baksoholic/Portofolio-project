@@ -1,32 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { sendOrderEmail, type EmailTemplateType } from "@/lib/email";
 import { getSiteSettings } from "@/lib/queries";
+import {
+  buildOrderPath,
+  checkRateLimit,
+  createOrderAccessToken,
+  getCanonicalAppOrigin,
+  getClientIp,
+  verifyOrderAccessToken,
+} from "@/lib/security";
 
 const mockConfirmSchema = z.object({
-  invoiceNumber: z.string().min(1),
+  invoiceNumber: z.string().min(1).max(60),
+  token: z.string().max(128).optional(),
   action: z.enum(["PAID", "EXPIRED", "FAILED"]),
   paymentMethod: z.string().trim().max(60).optional().default("QRIS Sandbox (Mock)"),
 });
 
 /**
- * Sandbox payment simulator — ONLY active when the order provider is "mock"
- * and site setting paymentMode is "mock". Disabled in production gateway mode.
+ * Sandbox payment simulator — ONLY active when:
+ * 1) Site setting paymentMode is "mock", env PAYMENT_MODE !== "production", and order provider is "mock"
+ * 2) Caller holds either an Admin session OR the signed HMAC order access token
+ * 3) Paid orders can never be downgraded back to FAILED/EXPIRED
  */
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit("mock-confirm-ip", ip, 10, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Terlalu banyak permintaan simulasi. Coba lagi nanti." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const parsed = mockConfirmSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Permintaan simulasi tidak valid." }, { status: 400 });
     }
 
-    const settings = await getSiteSettings();
-    const order = await db.order.findUnique({
-      where: { invoiceNumber: parsed.data.invoiceNumber },
-      include: { items: true },
-    });
+    if (process.env.PAYMENT_MODE === "production") {
+      return NextResponse.json(
+        { error: "Simulasi pembayaran dinonaktifkan pada mode produksi." },
+        { status: 403 }
+      );
+    }
+
+    const [settings, adminSession, order] = await Promise.all([
+      getSiteSettings(),
+      getAdminSession(),
+      db.order.findUnique({
+        where: { invoiceNumber: parsed.data.invoiceNumber },
+        include: { items: true },
+      }),
+    ]);
 
     if (!order) {
       return NextResponse.json({ error: "Invoice tidak ditemukan." }, { status: 404 });
@@ -39,9 +70,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const hasValidToken = verifyOrderAccessToken(order.invoiceNumber, parsed.data.token);
+    if (!adminSession && !hasValidToken) {
+      return NextResponse.json(
+        { error: "Token akses invoice tidak valid atau Anda tidak berwenang." },
+        { status: 403 }
+      );
+    }
+
+    // Never allow downgrading a PAID order
+    if (order.status === "PAID" && parsed.data.action !== "PAID") {
+      return NextResponse.json(
+        { error: "Pesanan yang sudah lunas tidak dapat diubah menjadi gagal atau kedaluwarsa." },
+        { status: 409 }
+      );
+    }
+
     // Idempotent check
     if (order.status === parsed.data.action) {
-      return NextResponse.json({ ok: true, idempotent: true, order });
+      return NextResponse.json({ ok: true, idempotent: true, status: order.status });
     }
 
     const updated = await db.order.update({
@@ -65,11 +112,8 @@ export async function POST(req: NextRequest) {
       FAILED: "PAYMENT_FAILED",
     };
 
-    const originHeader =
-      req.headers.get("origin") ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      `https://${settings.domain}`;
-    const baseUrl = originHeader.replace(/\/$/, "");
+    const baseUrl = getCanonicalAppOrigin(settings.domain);
+    const accessToken = createOrderAccessToken(updated.invoiceNumber);
 
     await sendOrderEmail(templateMap[parsed.data.action], {
       orderId: updated.id,
@@ -83,13 +127,13 @@ export async function POST(req: NextRequest) {
       createdAt: updated.createdAt,
       paidAt: updated.paidAt,
       items: updated.items,
-      orderUrl: `${baseUrl}/order/${encodeURIComponent(updated.invoiceNumber)}`,
+      orderUrl: `${baseUrl}${buildOrderPath(updated.invoiceNumber, accessToken)}`,
       brandName: settings.brandName,
       domain: settings.domain,
       contactEmail: settings.contactEmail,
     });
 
-    return NextResponse.json({ ok: true, order: updated });
+    return NextResponse.json({ ok: true, status: updated.status });
   } catch (err) {
     console.error("POST /api/payments/mock-confirm error:", err);
     return NextResponse.json({ error: "Gagal memproses simulasi pembayaran." }, { status: 500 });

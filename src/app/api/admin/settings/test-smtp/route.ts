@@ -3,6 +3,7 @@ import { getAdminSession } from "@/lib/auth";
 import { decryptSecret, normalizeGmailAppPassword } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { sendSmtpTestEmail } from "@/lib/email";
+import { isSafeExternalSmtpHost } from "@/lib/security";
 import { smtpTestSchema } from "@/lib/validators";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,14 @@ export async function POST(req: NextRequest) {
           ok: false,
           error: "Host, email akun SMTP/Gmail, dan App Password wajib diisi sebelum mengirim email tes.",
         },
+        { status: 400 }
+      );
+    }
+
+    const hostCheck = await isSafeExternalSmtpHost(host);
+    if (!hostCheck.safe) {
+      return NextResponse.json(
+        { ok: false, error: hostCheck.reason || "Host SMTP tidak diizinkan." },
         { status: 400 }
       );
     }

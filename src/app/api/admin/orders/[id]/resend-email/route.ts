@@ -3,6 +3,7 @@ import { getAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { sendOrderEmail, type EmailTemplateType } from "@/lib/email";
 import { getSiteSettings } from "@/lib/queries";
+import { buildOrderPath, createOrderAccessToken, getCanonicalAppOrigin } from "@/lib/security";
 import { resendEmailSchema } from "@/lib/validators";
 
 export async function POST(
@@ -37,7 +38,8 @@ export async function POST(
       (parsed.success && parsed.data.templateType) || templateMap[order.status] || "INVOICE_CREATED";
 
     const settings = await getSiteSettings();
-    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || `https://${settings.domain}`).replace(/\/$/, "");
+    const baseUrl = getCanonicalAppOrigin(settings.domain);
+    const accessToken = createOrderAccessToken(order.invoiceNumber);
 
     const emailLog = await sendOrderEmail(template, {
       orderId: order.id,
@@ -51,7 +53,7 @@ export async function POST(
       createdAt: order.createdAt,
       paidAt: order.paidAt,
       items: order.items,
-      orderUrl: `${baseUrl}/order/${encodeURIComponent(order.invoiceNumber)}`,
+      orderUrl: `${baseUrl}${buildOrderPath(order.invoiceNumber, accessToken)}`,
       brandName: settings.brandName,
       domain: settings.domain,
       contactEmail: settings.contactEmail,

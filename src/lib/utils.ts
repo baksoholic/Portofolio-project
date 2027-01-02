@@ -40,9 +40,11 @@ export function generateInvoiceNumber(date = new Date()): string {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const randomBytes = new Uint8Array(6);
+  globalThis.crypto.getRandomValues(randomBytes);
   let rand = "";
-  for (let i = 0; i < 4; i++) {
-    rand += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < randomBytes.length; i++) {
+    rand += chars[randomBytes[i] % chars.length];
   }
   return `INV-${y}${m}${d}-${rand}`;
 }

@@ -1,16 +1,37 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSiteSettings } from "@/lib/queries";
+import {
+  checkRateLimit,
+  getClientIp,
+  maskEmail,
+  maskName,
+  maskPhone,
+  verifyOrderAccessToken,
+} from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _req: Request,
+  req: NextRequest,
   context: { params: Promise<{ invoiceNumber: string }> }
 ) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit("public-order-ip", ip, 30, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Terlalu banyak permintaan. Coba lagi nanti." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
     const { invoiceNumber } = await context.params;
-    const [order, settings] = await Promise.all([
+    const token = req.nextUrl.searchParams.get("token");
+
+    const [adminSession, order, settings] = await Promise.all([
+      getAdminSession(),
       db.order.findUnique({
         where: { invoiceNumber },
         include: {
@@ -18,6 +39,13 @@ export async function GET(
           emailLogs: {
             orderBy: { createdAt: "desc" },
             take: 10,
+            select: {
+              id: true,
+              templateType: true,
+              status: true,
+              provider: true,
+              createdAt: true,
+            },
           },
         },
       }),
@@ -28,8 +56,36 @@ export async function GET(
       return NextResponse.json({ error: "Invoice tidak ditemukan." }, { status: 404 });
     }
 
+    const isAuthorized = Boolean(adminSession) || verifyOrderAccessToken(order.invoiceNumber, token);
+
+    // Strip internal gateway token/metadata from ALL public responses
+    const safeOrder = {
+      id: order.id,
+      invoiceNumber: order.invoiceNumber,
+      customerName: isAuthorized ? order.customerName : maskName(order.customerName),
+      customerEmail: isAuthorized ? order.customerEmail : maskEmail(order.customerEmail),
+      customerPhone: isAuthorized ? order.customerPhone : maskPhone(order.customerPhone),
+      organization: isAuthorized ? order.organization : "",
+      notes: isAuthorized ? order.notes : "",
+      totalIdr: order.totalIdr,
+      status: order.status,
+      paymentProvider: order.paymentProvider,
+      paymentMethod: order.paymentMethod,
+      paymentUrl: isAuthorized ? order.paymentUrl : null,
+      createdAt: order.createdAt.toISOString(),
+      paidAt: order.paidAt ? order.paidAt.toISOString() : null,
+      items: order.items,
+      emailLogs: isAuthorized
+        ? order.emailLogs.map((l) => ({
+            ...l,
+            createdAt: l.createdAt.toISOString(),
+          }))
+        : [],
+    };
+
     return NextResponse.json({
-      order,
+      order: safeOrder,
+      authorized: isAuthorized,
       settings: {
         brandName: settings.brandName,
         domain: settings.domain,

@@ -3,11 +3,29 @@ import { db } from "@/lib/db";
 import { sendOrderEmail } from "@/lib/email";
 import { createPaymentTransaction } from "@/lib/payments";
 import { getSiteSettings } from "@/lib/queries";
+import {
+  buildOrderPath,
+  checkRateLimit,
+  createOrderAccessToken,
+  getCanonicalAppOrigin,
+  getClientIp,
+} from "@/lib/security";
 import { generateInvoiceNumber } from "@/lib/utils";
 import { checkoutSchema } from "@/lib/validators";
 
+const CHECKOUT_WINDOW_MS = 10 * 60 * 1000;
+
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const ipLimit = checkRateLimit("checkout-ip", ip, 8, CHECKOUT_WINDOW_MS);
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: "Terlalu banyak permintaan checkout. Silakan coba lagi beberapa menit lagi." },
+        { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const parsed = checkoutSchema.safeParse(body);
     if (!parsed.success) {
@@ -21,6 +39,19 @@ export async function POST(req: NextRequest) {
     }
 
     const { customerName, customerEmail, customerPhone, organization, notes, items } = parsed.data;
+    const emailLimit = checkRateLimit(
+      "checkout-email",
+      customerEmail.toLowerCase(),
+      4,
+      CHECKOUT_WINDOW_MS
+    );
+    if (!emailLimit.allowed) {
+      return NextResponse.json(
+        { error: "Batas pembuatan invoice untuk email ini tercapai. Silakan cek inbox atau coba lagi nanti." },
+        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds) } }
+      );
+    }
+
     const packageIds = Array.from(new Set(items.map((i) => i.packageId)));
 
     // Fetch authoritative prices from database (NEVER trust client price!)
@@ -69,7 +100,7 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    // Generate unique invoice number
+    // Generate cryptographically random invoice number
     let invoiceNumber = generateInvoiceNumber();
     for (let attempt = 0; attempt < 5; attempt++) {
       const existing = await db.order.findUnique({ where: { invoiceNumber } });
@@ -77,15 +108,14 @@ export async function POST(req: NextRequest) {
       invoiceNumber = generateInvoiceNumber();
     }
 
-    const originHeader =
-      req.headers.get("origin") ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      `https://${settings.domain}`;
-    const baseUrl = originHeader.replace(/\/$/, "");
+    const accessToken = createOrderAccessToken(invoiceNumber);
+    const orderPath = buildOrderPath(invoiceNumber, accessToken);
+    const baseUrl = getCanonicalAppOrigin(settings.domain);
 
-    // Create payment transaction via adapter
+    // Create payment transaction via adapter (fail-closed if production misconfigured)
     const payment = await createPaymentTransaction({
       invoiceNumber,
+      accessToken,
       amountIdr: subtotalIdr,
       customerName,
       customerEmail,
@@ -138,7 +168,7 @@ export async function POST(req: NextRequest) {
       status: order.status,
       createdAt: order.createdAt,
       items: order.items,
-      orderUrl: `${baseUrl}/order/${encodeURIComponent(order.invoiceNumber)}`,
+      orderUrl: `${baseUrl}${orderPath}`,
       brandName: settings.brandName,
       domain: settings.domain,
       contactEmail: settings.contactEmail,
@@ -151,9 +181,8 @@ export async function POST(req: NextRequest) {
         totalIdr: order.totalIdr,
         status: order.status,
         paymentProvider: order.paymentProvider,
-        paymentToken: order.paymentToken,
         paymentUrl: order.paymentUrl,
-        orderUrl: `/order/${encodeURIComponent(order.invoiceNumber)}`,
+        orderUrl: orderPath,
       },
       { status: 201 }
     );
@@ -161,10 +190,7 @@ export async function POST(req: NextRequest) {
     console.error("POST /api/payments/create error:", err);
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Terjadi kesalahan saat membuat transaksi pembayaran.",
+        error: "Terjadi kesalahan saat membuat transaksi pembayaran. Silakan coba beberapa saat lagi.",
       },
       { status: 500 }
     );

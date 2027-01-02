@@ -3,6 +3,7 @@ import { getAdminSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { sendOrderEmail, type EmailTemplateType } from "@/lib/email";
 import { getSiteSettings } from "@/lib/queries";
+import { buildOrderPath, createOrderAccessToken, getCanonicalAppOrigin } from "@/lib/security";
 import { orderStatusUpdateSchema } from "@/lib/validators";
 
 export async function PATCH(
@@ -32,7 +33,8 @@ export async function PATCH(
 
     if (parsed.data.resendEmail) {
       const settings = await getSiteSettings();
-      const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || `https://${settings.domain}`).replace(/\/$/, "");
+      const baseUrl = getCanonicalAppOrigin(settings.domain);
+      const accessToken = createOrderAccessToken(updated.invoiceNumber);
       const templateMap: Record<string, EmailTemplateType> = {
         PENDING: "INVOICE_CREATED",
         PAID: "PAYMENT_PAID",
@@ -51,7 +53,7 @@ export async function PATCH(
         createdAt: updated.createdAt,
         paidAt: updated.paidAt,
         items: updated.items,
-        orderUrl: `${baseUrl}/order/${encodeURIComponent(updated.invoiceNumber)}`,
+        orderUrl: `${baseUrl}${buildOrderPath(updated.invoiceNumber, accessToken)}`,
         brandName: settings.brandName,
         domain: settings.domain,
         contactEmail: settings.contactEmail,

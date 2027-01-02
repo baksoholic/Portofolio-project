@@ -56,18 +56,22 @@ interface OrderDetailData {
 
 interface OrderStatusClientProps {
   initialOrder: OrderDetailData;
+  accessToken: string;
+  isAuthorized: boolean;
+  canSimulateMock: boolean;
   brandName: string;
   domain: string;
   whatsappNumber: string;
-  paymentMode: "mock" | "production";
 }
 
 export function OrderStatusClient({
   initialOrder,
+  accessToken,
+  isAuthorized,
+  canSimulateMock,
   brandName,
   domain,
   whatsappNumber,
-  paymentMode,
 }: OrderStatusClientProps) {
   const [order, setOrder] = React.useState(initialOrder);
   const [loadingAction, setLoadingAction] = React.useState<string | null>(null);
@@ -75,9 +79,11 @@ export function OrderStatusClient({
   const refreshOrder = React.useCallback(async () => {
     setLoadingAction("refresh");
     try {
-      const res = await fetch(`/api/public/orders/${encodeURIComponent(order.invoiceNumber)}`, {
-        cache: "no-store",
-      });
+      const qs = accessToken ? `?token=${encodeURIComponent(accessToken)}` : "";
+      const res = await fetch(
+        `/api/public/orders/${encodeURIComponent(order.invoiceNumber)}${qs}`,
+        { cache: "no-store" }
+      );
       const data = await res.json();
       if (res.ok && data.order) {
         setOrder(data.order);
@@ -85,7 +91,7 @@ export function OrderStatusClient({
     } finally {
       setLoadingAction(null);
     }
-  }, [order.invoiceNumber]);
+  }, [order.invoiceNumber, accessToken]);
 
   const simulatePayment = async (action: "PAID" | "EXPIRED" | "FAILED") => {
     setLoadingAction(action);
@@ -95,6 +101,7 @@ export function OrderStatusClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           invoiceNumber: order.invoiceNumber,
+          token: accessToken || undefined,
           action,
           paymentMethod: "QRIS Sandbox (Mock)",
         }),
@@ -154,6 +161,12 @@ export function OrderStatusClient({
       </div>
 
       {/* Main Invoice Card */}
+      {!isAuthorized && (
+        <div className="no-print rounded-xl border border-indigo-500/30 bg-indigo-500/5 px-4 py-3 text-xs text-muted-foreground">
+          Demi menjaga privasi data pemesan, sebagian informasi disamarkan. Buka tautan lengkap dari email invoice Anda untuk melihat rincian penuh.
+        </div>
+      )}
+
       <article className="rounded-3xl border border-border bg-card overflow-hidden shadow-lg">
         <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500" />
         <div className="p-6 sm:p-10">
@@ -272,7 +285,7 @@ export function OrderStatusClient({
       </article>
 
       {/* Mock Sandbox Controls */}
-      {paymentMode === "mock" && order.paymentProvider === "mock" && (
+      {canSimulateMock && (
         <section className="no-print rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6">
           <div className="flex items-start gap-3">
             <FlaskConical className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />

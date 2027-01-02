@@ -19,12 +19,14 @@ class DatabaseSeeder extends Seeder
         $archiverRole = Role::firstOrCreate(['key' => 'archiver'], ['name' => 'Archiver']);
         $processorRole = Role::firstOrCreate(['key' => 'processor'], ['name' => 'Processor']);
 
+        $demoPassword = env('DEMO_DEFAULT_PASSWORD', 'DemoUser#2027');
+
         // Create Superadmin User
         User::firstOrCreate(
             ['email' => 'admin.approval@educatech.my.id'],
             [
                 'name' => 'Super Admin Demo',
-                'password' => bcrypt('DemoUser#2027'),
+                'password' => bcrypt($demoPassword),
                 'role_id' => $superadminRole->id,
                 'email_verified_at' => now(),
             ]
@@ -35,7 +37,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'user1@test.com'],
             [
                 'name' => 'User A (Applicant)',
-                'password' => bcrypt('password'),
+                'password' => bcrypt($demoPassword),
                 'role_id' => $userRole->id,
                 'email_verified_at' => now(),
             ]
@@ -45,7 +47,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'approver1@test.com'],
             [
                 'name' => 'User B (Approver)',
-                'password' => bcrypt('password'),
+                'password' => bcrypt($demoPassword),
                 'role_id' => $userRole->id,
                 'email_verified_at' => now(),
             ]
@@ -55,7 +57,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'approver2@test.com'],
             [
                 'name' => 'User C (Approver 2)',
-                'password' => bcrypt('password'),
+                'password' => bcrypt($demoPassword),
                 'role_id' => $userRole->id,
                 'email_verified_at' => now(),
             ]
@@ -66,7 +68,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'archiver@demo.educatech.my.id'],
             [
                 'name' => 'Archiver User Demo',
-                'password' => bcrypt('DemoUser#2027'),
+                'password' => bcrypt($demoPassword),
                 'role_id' => $archiverRole->id,
                 'email_verified_at' => now(),
             ]

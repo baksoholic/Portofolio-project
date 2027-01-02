@@ -90,7 +90,20 @@ export function CheckoutClient({ paymentMode, domain }: CheckoutClientProps) {
       clearCart();
       toast.success(`Invoice ${data.invoiceNumber} berhasil dibuat!`);
 
-      if (data.paymentProvider === "midtrans" && data.paymentUrl?.startsWith("http")) {
+      if (data.paymentProvider === "midtrans" && typeof data.paymentUrl === "string") {
+        let isSafeMidtrans = false;
+        try {
+          const parsedUrl = new URL(data.paymentUrl);
+          isSafeMidtrans =
+            parsedUrl.protocol === "https:" &&
+            (parsedUrl.hostname === "app.midtrans.com" ||
+              parsedUrl.hostname === "app.sandbox.midtrans.com");
+        } catch {
+          isSafeMidtrans = false;
+        }
+        if (!isSafeMidtrans) {
+          throw new Error("Tautan gateway pembayaran tidak valid.");
+        }
         window.location.href = data.paymentUrl;
         return;
       }
@@ -160,6 +173,7 @@ export function CheckoutClient({ paymentMode, domain }: CheckoutClientProps) {
             <Input
               id="customerName"
               autoComplete="name"
+              enterKeyHint="next"
               placeholder="Contoh: Budi Santoso"
               aria-invalid={Boolean(errors.customerName)}
               aria-describedby={errors.customerName ? "err-name" : undefined}
@@ -183,6 +197,7 @@ export function CheckoutClient({ paymentMode, domain }: CheckoutClientProps) {
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck={false}
+                enterKeyHint="next"
                 placeholder="nama@instansi.id"
                 aria-invalid={Boolean(errors.customerEmail)}
                 aria-describedby={errors.customerEmail ? "err-email" : undefined}
@@ -204,6 +219,7 @@ export function CheckoutClient({ paymentMode, domain }: CheckoutClientProps) {
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
+                enterKeyHint="next"
                 placeholder="081234567890"
                 aria-invalid={Boolean(errors.customerPhone)}
                 aria-describedby={errors.customerPhone ? "err-phone" : undefined}

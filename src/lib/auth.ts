@@ -2,8 +2,14 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
-export const SESSION_COOKIE_NAME = "educatech_admin_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const IS_SECURE_COOKIE =
+  process.env.NODE_ENV === "production" &&
+  (process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? true);
+
+export const SESSION_COOKIE_NAME = IS_SECURE_COOKIE
+  ? "__Host-educatech_session"
+  : "educatech_admin_session";
+const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 
 export interface AdminSessionPayload {
   userId: string;
@@ -27,6 +33,7 @@ function getSecretKey(): Uint8Array {
 export async function signAdminToken(payload: AdminSessionPayload): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
+    .setJti(globalThis.crypto.randomUUID())
     .setIssuedAt()
     .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
     .sign(getSecretKey());
@@ -72,7 +79,7 @@ export async function setAdminSessionCookie(payload: AdminSessionPayload): Promi
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://"),
+    secure: IS_SECURE_COOKIE,
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
@@ -83,6 +90,7 @@ export async function clearAdminSessionCookie(): Promise<void> {
   cookieStore.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
+    secure: IS_SECURE_COOKIE,
     path: "/",
     maxAge: 0,
   });
