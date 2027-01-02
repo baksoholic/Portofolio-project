@@ -219,6 +219,47 @@ dialog::backdrop {
   }
 }
 
+/* Scroll-snap screenshot showcase */
+.demo-gallery-track {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  scrollbar-width: none;
+}
+
+.demo-gallery-track::-webkit-scrollbar {
+  display: none;
+}
+
+.demo-gallery-slide {
+  scroll-snap-align: center;
+  container-type: scroll-state;
+}
+
+.demo-gallery-card {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.35s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-gallery-track {
+    scroll-behavior: smooth;
+  }
+
+  @supports (container-type: scroll-state) {
+    @container scroll-state(snapped: x) {
+      .demo-gallery-card {
+        border-color: rgba(99, 102, 241, 0.5);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-gallery-card {
+    transition: none !important;
+  }
+}
+
 /* High contrast mode safety */
 @media (forced-colors: active) {
   .bento-card,

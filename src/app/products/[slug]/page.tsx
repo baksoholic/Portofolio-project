@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -17,6 +18,7 @@ import { ProductPackagesClient } from "@/components/storefront/product-packages-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getProductBySlug, getPublishedProducts, getSiteSettings } from "@/lib/queries";
+import { getDemoScreenshot, getDisplayHost } from "@/lib/screenshots";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,8 @@ export default async function ProductDetailPage({
   ]);
 
   if (!product) notFound();
+  const screenshot = getDemoScreenshot(product.slug);
+  const displayHost = getDisplayHost(product.demoUrl, settings.domain);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -131,6 +135,35 @@ export default async function ProductDetailPage({
             </div>
           </div>
         </section>
+
+        {/* Screenshot Preview Card */}
+        {screenshot && (
+          <section className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+            <div className="flex items-center justify-between gap-3 border-b border-border bg-secondary/50 px-4 py-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-cyan-400/75" />
+                </span>
+                <span className="ml-1 truncate rounded-md border border-border bg-background/80 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  {displayHost}
+                </span>
+              </div>
+              <Badge variant="outline" className="font-mono text-[10px] shrink-0">
+                {screenshot.viewLabel}
+              </Badge>
+            </div>
+            <Image
+              src={screenshot.src}
+              alt={`Tangkapan layar ${product.name}`}
+              width={1280}
+              height={800}
+              priority
+              className="block aspect-[16/10] w-full bg-zinc-950 object-cover object-top"
+            />
+          </section>
+        )}
 
         {/* Features & Modules */}
         <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">

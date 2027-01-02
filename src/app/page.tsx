@@ -2,6 +2,7 @@ import { Navbar } from "@/components/storefront/navbar";
 import { CartDrawer } from "@/components/storefront/cart-drawer";
 import { HeroSection } from "@/components/storefront/hero-section";
 import { BentoCatalog } from "@/components/storefront/bento-catalog";
+import { DemoGallery } from "@/components/storefront/demo-gallery";
 import { PricingSection } from "@/components/storefront/pricing-section";
 import { WorkflowSection } from "@/components/storefront/workflow-section";
 import { FaqSection } from "@/components/storefront/faq-section";
@@ -51,6 +52,12 @@ export default async function HomePage() {
         <BentoCatalog
           products={products}
           priceDisplayMode={settings.priceDisplayMode}
+          demoGateEnabled={settings.demoGateEnabled}
+        />
+
+        <DemoGallery
+          products={products}
+          domain={settings.domain}
           demoGateEnabled={settings.demoGateEnabled}
         />
 

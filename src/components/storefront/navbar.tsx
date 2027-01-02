@@ -73,6 +73,7 @@ export function Navbar({ brandName, domain, products, demoGateEnabled = true }: 
 
   const navLinks = [
     { href: "/#katalog", label: "Katalog" },
+    { href: "/#galeri", label: "Galeri" },
     { href: "/#layanan", label: "Paket & Harga" },
     { href: "/#alur", label: "Alur Kerja" },
     { href: "/#faq", label: "FAQ" },
