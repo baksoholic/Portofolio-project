@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { EmailDesignPreview } from "@/components/admin/email-design-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -62,6 +63,7 @@ interface SmtpConfigState {
   smtpPassConfigured: boolean;
   smtpFromName: string;
   smtpFromEmail: string;
+  emailTheme: "editorial" | "dark";
   envSmtpFallbackReady: boolean;
   envResendFallbackReady: boolean;
 }
@@ -231,6 +233,26 @@ export default function AdminSettingsPage() {
     }
   };
 
+  const handleSaveEmailTheme = async (theme: "editorial" | "dark") => {
+    if (!settings || !smtp) return;
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...settings,
+        emailTheme: theme,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error || "Gagal menyimpan tema email.");
+      return;
+    }
+    setSettings(data.settings);
+    if (data.smtpConfig) setSmtp(data.smtpConfig);
+    toast.success(`Tema email diubah ke ${theme === "dark" ? "Full Dark Obsidian" : "Editorial Hybrid"}.`);
+  };
+
   const applyGmailPreset = (mode: "587" | "465") => {
     if (!smtp) return;
     setSmtp({
@@ -287,6 +309,7 @@ export default function AdminSettingsPage() {
           <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="general">Identitas & Pembayaran</TabsTrigger>
             <TabsTrigger value="smtp">SMTP Gmail & Demo Gate</TabsTrigger>
+            <TabsTrigger value="email-design">Desain Email</TabsTrigger>
             <TabsTrigger value="faq">FAQ ({faqs.length})</TabsTrigger>
             <TabsTrigger value="email">Log Email ({emailLogs.length})</TabsTrigger>
           </TabsList>
@@ -720,6 +743,13 @@ export default function AdminSettingsPage() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="email-design">
+            <EmailDesignPreview
+              initialTheme={smtp.emailTheme || "editorial"}
+              onSaveTheme={handleSaveEmailTheme}
+            />
           </TabsContent>
 
           <TabsContent value="faq" className="space-y-6">

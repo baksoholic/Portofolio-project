@@ -50,6 +50,7 @@ model SiteSetting {
   smtpPassEnc      String   @default("") @map("smtp_pass_enc")
   smtpFromName     String   @default("Educatech") @map("smtp_from_name")
   smtpFromEmail    String   @default("") @map("smtp_from_email")
+  emailTheme       String   @default("editorial") @map("email_theme") // editorial | dark
   updatedAt        DateTime @updatedAt @map("updated_at")
 
   @@map("site_settings")

@@ -30,6 +30,7 @@ export const siteSettingSchema = z.object({
   clearSmtpPass: z.boolean().optional(),
   smtpFromName: z.string().trim().max(120).optional(),
   smtpFromEmail: z.string().trim().max(160).optional(),
+  emailTheme: z.enum(["editorial", "dark"]).optional(),
   heroStats: z
     .array(
       z.object({

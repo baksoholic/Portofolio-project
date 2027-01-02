@@ -22,6 +22,7 @@ async function getAdminSettingsPayload() {
         smtpPassEnc: true,
         smtpFromName: true,
         smtpFromEmail: true,
+        emailTheme: true,
       },
     }),
     db.emailLog.findMany({ orderBy: { createdAt: "desc" }, take: 40 }),
@@ -43,6 +44,7 @@ async function getAdminSettingsPayload() {
       smtpPassConfigured: Boolean(raw?.smtpPassEnc && raw.smtpPassEnc.length > 0),
       smtpFromName: raw?.smtpFromName || settings.brandName || "Educatech",
       smtpFromEmail: raw?.smtpFromEmail || "",
+      emailTheme: (raw?.emailTheme === "dark" ? "dark" : "editorial") as "editorial" | "dark",
       envSmtpFallbackReady: Boolean(
         process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
       ),
@@ -86,6 +88,7 @@ export async function PATCH(req: NextRequest) {
     if (d.smtpUser !== undefined) smtpData.smtpUser = d.smtpUser;
     if (d.smtpFromName !== undefined) smtpData.smtpFromName = d.smtpFromName;
     if (d.smtpFromEmail !== undefined) smtpData.smtpFromEmail = d.smtpFromEmail;
+    if (d.emailTheme !== undefined) smtpData.emailTheme = d.emailTheme;
 
     if (d.clearSmtpPass) {
       smtpData.smtpPassEnc = "";
