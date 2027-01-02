@@ -91,10 +91,10 @@ services:
       - educatech_light_net
 
   # ----------------------------------------------------------------------------
-  # Shared Isolated Demo MongoDB (hemat ±1–1.5 GB RAM dibanding 4 container)
+  # Shared Isolated Demo MongoDB 4.4 (hemat ±1–1.5 GB RAM + kompatibel CPU non-AVX)
   # ----------------------------------------------------------------------------
   demo-mongo-shared:
-    image: mongo:7.0
+    image: mongo:4.4
     container_name: educatech_demo_mongo
     profiles: ["live-stacks"]
     restart: unless-stopped
@@ -103,10 +103,11 @@ services:
     volumes:
       - demo_shared_mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 20s
     networks:
       demo_hrms_net:
         aliases: ["mongodb"]
