@@ -10,6 +10,7 @@ import {
   Tags,
   Receipt,
   Settings,
+  Users,
   LogOut,
   ExternalLink,
   Layers,
@@ -27,7 +28,8 @@ const NAV_ITEMS = [
   { href: "/admin/products", label: "Produk & Demo", icon: Package },
   { href: "/admin/pricing", label: "Harga & Paket", icon: Tags },
   { href: "/admin/orders", label: "Pesanan & Invoice", icon: Receipt },
-  { href: "/admin/settings", label: "FAQ & Pengaturan", icon: Settings },
+  { href: "/admin/demo-leads", label: "Leads Demo", icon: Users },
+  { href: "/admin/settings", label: "Pengaturan & SMTP", icon: Settings },
 ];
 
 export function AdminShell({

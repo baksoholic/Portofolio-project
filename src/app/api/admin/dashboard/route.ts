@@ -17,6 +17,7 @@ export async function GET() {
     recentOrders,
     emailStats,
     allOrdersForTrend,
+    totalDemoLeads,
   ] = await Promise.all([
     db.order.count(),
     db.order.count({ where: { status: "PENDING" } }),
@@ -57,6 +58,7 @@ export async function GET() {
         totalIdr: true,
       },
     }),
+    db.demoLead.count(),
   ]);
 
   // Build 14-day order trend series
@@ -87,6 +89,7 @@ export async function GET() {
       totalRevenueIdr: paidRevenueAgg._sum.totalIdr ?? 0,
       publishedProducts: products.filter((p) => p.status === "PUBLISHED").length,
       activeDemos: products.filter((p) => p.demoEnabled).length,
+      totalDemoLeads,
     },
     trend: Array.from(trendMap.values()),
     demoServices: products,

@@ -20,6 +20,16 @@ export const siteSettingSchema = z.object({
   priceDisplayMode: z.enum(["SHOW_PRICE", "CONTACT_FOR_PRICE", "AUTO"]),
   paymentMode: z.enum(["mock", "production"]),
   footerNote: z.string().trim().max(200).optional().default(""),
+  demoGateEnabled: z.boolean().optional(),
+  smtpEnabled: z.boolean().optional(),
+  smtpHost: z.string().trim().max(160).optional(),
+  smtpPort: z.number().int().min(1).max(65535).optional(),
+  smtpSecure: z.boolean().optional(),
+  smtpUser: z.string().trim().max(160).optional(),
+  smtpPass: z.string().max(200).optional(),
+  clearSmtpPass: z.boolean().optional(),
+  smtpFromName: z.string().trim().max(120).optional(),
+  smtpFromEmail: z.string().trim().max(160).optional(),
   heroStats: z
     .array(
       z.object({
@@ -68,6 +78,10 @@ export const productSchema = z.object({
       (val) => val.startsWith("/") || val.startsWith("https://") || val.startsWith("http://"),
       "URL demo harus diawali '/', 'https://', atau 'http://'"
     ),
+  demoAccountEmail: z.string().trim().max(160).optional().default(""),
+  demoAccountPassword: z.string().max(160).optional(),
+  clearDemoPassword: z.boolean().optional(),
+  demoNotes: z.string().trim().max(600).optional().default(""),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),
   sortOrder: z.number().int().min(0).max(999).default(0),
 });
@@ -125,4 +139,29 @@ export const resendEmailSchema = z.object({
   templateType: z
     .enum(["INVOICE_CREATED", "PAYMENT_PAID", "PAYMENT_EXPIRED", "PAYMENT_FAILED"])
     .optional(),
+});
+
+export const demoAccessSchema = z.object({
+  productSlug: z.string().trim().min(1).max(80),
+  fullName: z.string().trim().min(2, "Nama lengkap minimal 2 karakter").max(120),
+  email: z.string().trim().email("Format email tidak valid").max(160),
+  phone: z
+    .string()
+    .trim()
+    .min(8, "Nomor kontak/WhatsApp minimal 8 digit")
+    .max(25)
+    .regex(/^[0-9+\-\s()]+$/, "Nomor kontak hanya boleh berisi angka, +, -, atau spasi"),
+  organization: z.string().trim().min(2, "Nama lembaga/perusahaan minimal 2 karakter").max(160),
+  website: z.string().max(200).optional().default(""), // honeypot field
+});
+
+export const smtpTestSchema = z.object({
+  toEmail: z.string().trim().email("Email tujuan tes tidak valid").max(160),
+  host: z.string().trim().min(1).max(160).optional(),
+  port: z.number().int().min(1).max(65535).optional(),
+  secure: z.boolean().optional(),
+  user: z.string().trim().max(160).optional(),
+  pass: z.string().max(200).optional(),
+  fromName: z.string().trim().max(120).optional(),
+  fromEmail: z.string().trim().max(160).optional(),
 });

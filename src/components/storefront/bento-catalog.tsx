@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useDemoAccess } from "@/components/providers/demo-access-provider";
 import { cn, formatRupiah } from "@/lib/utils";
 
 export interface CatalogProduct {
@@ -45,6 +46,7 @@ export interface CatalogProduct {
 interface BentoCatalogProps {
   products: CatalogProduct[];
   priceDisplayMode: "SHOW_PRICE" | "CONTACT_FOR_PRICE" | "AUTO";
+  demoGateEnabled?: boolean;
 }
 
 const CATEGORIES = ["Semua", "SDM & Operasional", "Pendidikan", "Bisnis & F&B", "Workflow"];
@@ -90,8 +92,13 @@ function getAccentClasses(token: string) {
   }
 }
 
-export function BentoCatalog({ products, priceDisplayMode }: BentoCatalogProps) {
+export function BentoCatalog({
+  products,
+  priceDisplayMode,
+  demoGateEnabled = true,
+}: BentoCatalogProps) {
   const [activeCategory, setActiveCategory] = React.useState("Semua");
+  const { openDemoModal } = useDemoAccess();
 
   const filtered =
     activeCategory === "Semua"
@@ -256,18 +263,27 @@ export function BentoCatalog({ products, priceDisplayMode }: BentoCatalogProps) 
 
                   <div className="flex flex-wrap gap-2">
                     {product.demoEnabled && (
-                      <Button size="sm" asChild className="flex-1 min-w-[120px]">
+                      <Button
+                        size="sm"
+                        type="button"
+                        className="flex-1 min-w-[120px]"
+                        onClick={() =>
+                          openDemoModal(
+                            {
+                              slug: product.slug,
+                              name: product.name,
+                              demoUrl: product.demoUrl,
+                            },
+                            demoGateEnabled
+                          )
+                        }
+                      >
                         {product.demoUrl.startsWith("/") ? (
-                          <Link href={product.demoUrl}>
-                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                            Coba Demo
-                          </Link>
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         ) : (
-                          <a href={product.demoUrl} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            Coba Demo
-                          </a>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
+                        Coba Demo
                       </Button>
                     )}
                     <Button size="sm" variant="outline" asChild className="flex-1 min-w-[120px]">

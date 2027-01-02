@@ -39,9 +39,18 @@ model SiteSetting {
   websiteUrl      String   @default("https://educatech.my.id") @map("website_url")
   priceDisplayMode String  @default("SHOW_PRICE") @map("price_display_mode") // SHOW_PRICE | CONTACT_FOR_PRICE | AUTO
   paymentMode     String   @default("mock") @map("payment_mode") // mock | production
-  heroStatsJson   String   @default("[]") @map("hero_stats_json")
-  footerNote      String   @default("Software Engineering Studio & Independent Systems Architect") @map("footer_note")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  heroStatsJson    String   @default("[]") @map("hero_stats_json")
+  footerNote       String   @default("Software Engineering Studio & Independent Systems Architect") @map("footer_note")
+  demoGateEnabled  Boolean  @default(true) @map("demo_gate_enabled")
+  smtpEnabled      Boolean  @default(false) @map("smtp_enabled")
+  smtpHost         String   @default("smtp.gmail.com") @map("smtp_host")
+  smtpPort         Int      @default(587) @map("smtp_port")
+  smtpSecure       Boolean  @default(false) @map("smtp_secure")
+  smtpUser         String   @default("") @map("smtp_user")
+  smtpPassEnc      String   @default("") @map("smtp_pass_enc")
+  smtpFromName     String   @default("Educatech") @map("smtp_from_name")
+  smtpFromEmail    String   @default("") @map("smtp_from_email")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
   @@map("site_settings")
 }
@@ -65,6 +74,9 @@ model Product {
   demoAdapterType    String           @default("sandbox") @map("demo_adapter_type") // sandbox | external | fallback_adapter
   demoEnabled        Boolean          @default(true) @map("demo_enabled")
   demoUrl            String           @map("demo_url")
+  demoAccountEmail   String           @default("") @map("demo_account_email")
+  demoAccountPasswordEnc String       @default("") @map("demo_account_password_enc")
+  demoNotes          String           @default("") @map("demo_notes")
   status             String           @default("PUBLISHED") // DRAFT | PUBLISHED
   sortOrder          Int              @default(0) @map("sort_order")
   createdAt          DateTime         @default(now()) @map("created_at")
@@ -72,6 +84,7 @@ model Product {
 
   pricingPackages    PricingPackage[]
   orderItems         OrderItem[]
+  demoLeads          DemoLead[]
 
   @@index([status, sortOrder])
   @@map("products")
@@ -180,4 +193,28 @@ model FaqItem {
 
   @@index([isActive, sortOrder])
   @@map("faq_items")
+}
+
+model DemoLead {
+  id            String   @id @default(cuid())
+  productId     String?  @map("product_id")
+  productSlug   String   @map("product_slug")
+  productName   String   @map("product_name")
+  fullName      String   @map("full_name")
+  email         String
+  phone         String
+  organization  String
+  emailStatus   String   @default("PREVIEW") @map("email_status") // SENT | FAILED | PREVIEW
+  emailProvider String   @default("console") @map("email_provider") // smtp | resend | console
+  emailError    String?  @map("email_error")
+  ipAddress     String?  @map("ip_address")
+  userAgent     String?  @map("user_agent")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([productSlug, createdAt])
+  @@index([email])
+  @@index([createdAt])
+  @@map("demo_leads")
 }

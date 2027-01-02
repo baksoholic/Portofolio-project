@@ -35,6 +35,7 @@ interface DashboardData {
     totalRevenueIdr: number;
     publishedProducts: number;
     activeDemos: number;
+    totalDemoLeads?: number;
   };
   trend: Array<{ date: string; pesanan: number; lunas: number; omzet: number }>;
   demoServices: Array<{
@@ -133,8 +134,11 @@ export default function AdminDashboardPage() {
                   {data.kpis.activeDemos}/{data.demoServices.length}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-muted-foreground">
-                {data.kpis.publishedProducts} produk terbit di katalog
+              <CardContent className="text-xs text-muted-foreground flex items-center justify-between gap-2">
+                <span>{data.kpis.publishedProducts} produk terbit</span>
+                <Link href="/admin/demo-leads" className="text-cyan-600 dark:text-cyan-400 font-medium hover:underline">
+                  {data.kpis.totalDemoLeads ?? 0} leads demo →
+                </Link>
               </CardContent>
             </Card>
           </div>

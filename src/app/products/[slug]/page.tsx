@@ -5,15 +5,14 @@ import {
   CheckCircle2,
   Clock,
   Cpu,
-  ExternalLink,
   Layers,
-  Play,
   Server,
   ShieldCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/storefront/navbar";
 import { CartDrawer } from "@/components/storefront/cart-drawer";
 import { Footer } from "@/components/storefront/footer";
+import { OpenDemoButton } from "@/components/storefront/open-demo-button";
 import { ProductPackagesClient } from "@/components/storefront/product-packages-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +39,7 @@ export default async function ProductDetailPage({
       <Navbar
         brandName={settings.brandName}
         domain={settings.domain}
+        demoGateEnabled={settings.demoGateEnabled}
         products={allProducts.map((p) => ({
           slug: p.slug,
           name: p.name,
@@ -99,19 +99,12 @@ export default async function ProductDetailPage({
 
             <div className="flex flex-col gap-3 lg:min-w-[260px]">
               {product.demoEnabled && (
-                <Button size="xl" asChild>
-                  {product.demoUrl.startsWith("/") ? (
-                    <Link href={product.demoUrl}>
-                      <Play className="h-4 w-4" aria-hidden="true" />
-                      Buka Live Demo
-                    </Link>
-                  ) : (
-                    <a href={product.demoUrl} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      Buka Live Demo
-                    </a>
-                  )}
-                </Button>
+                <OpenDemoButton
+                  slug={product.slug}
+                  name={product.name}
+                  demoUrl={product.demoUrl}
+                  demoGateEnabled={settings.demoGateEnabled}
+                />
               )}
               <Button size="lg" variant="outline" asChild>
                 <a href="#paket-harga">
@@ -188,7 +181,15 @@ export default async function ProductDetailPage({
         </section>
       </main>
 
-      <Footer settings={settings} />
+      <Footer
+        settings={settings}
+        products={allProducts.map((p) => ({
+          slug: p.slug,
+          name: p.name,
+          demoUrl: p.demoUrl,
+          demoEnabled: p.demoEnabled,
+        }))}
+      />
     </div>
   );
 }

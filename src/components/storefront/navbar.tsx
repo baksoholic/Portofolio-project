@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/command";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useCart } from "@/components/providers/cart-provider";
+import { useDemoAccess } from "@/components/providers/demo-access-provider";
 import { cn } from "@/lib/utils";
 
 export interface NavbarProduct {
@@ -41,12 +42,14 @@ interface NavbarProps {
   brandName: string;
   domain: string;
   products: NavbarProduct[];
+  demoGateEnabled?: boolean;
 }
 
-export function Navbar({ brandName, domain, products }: NavbarProps) {
+export function Navbar({ brandName, domain, products, demoGateEnabled = true }: NavbarProps) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const { totalCount, setIsOpen } = useCart();
+  const { openDemoModal } = useDemoAccess();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
@@ -243,11 +246,10 @@ export function Navbar({ brandName, domain, products }: NavbarProps) {
                   value={`demo live ${prod.name} ${prod.slug}`}
                   onSelect={() => {
                     setSearchOpen(false);
-                    if (prod.demoUrl.startsWith("/")) {
-                      router.push(prod.demoUrl);
-                    } else {
-                      window.open(prod.demoUrl, "_blank", "noopener,noreferrer");
-                    }
+                    openDemoModal(
+                      { slug: prod.slug, name: prod.name, demoUrl: prod.demoUrl },
+                      demoGateEnabled
+                    );
                   }}
                 >
                   <ExternalLink className="h-4 w-4 text-cyan-500 shrink-0" />

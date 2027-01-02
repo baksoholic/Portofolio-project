@@ -17,6 +17,7 @@ export default async function CheckoutPage() {
       <Navbar
         brandName={settings.brandName}
         domain={settings.domain}
+        demoGateEnabled={settings.demoGateEnabled}
         products={products.map((p) => ({
           slug: p.slug,
           name: p.name,
@@ -31,7 +32,15 @@ export default async function CheckoutPage() {
         <CheckoutClient paymentMode={settings.paymentMode} domain={settings.domain} />
       </main>
 
-      <Footer settings={settings} />
+      <Footer
+        settings={settings}
+        products={products.map((p) => ({
+          slug: p.slug,
+          name: p.name,
+          demoUrl: p.demoUrl,
+          demoEnabled: p.demoEnabled,
+        }))}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { encryptSecret } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { productSchema } from "@/lib/validators";
 
@@ -40,12 +41,22 @@ export async function PATCH(
         ...(d.bentoSpan !== undefined ? { bentoSpan: d.bentoSpan } : {}),
         ...(d.demoEnabled !== undefined ? { demoEnabled: d.demoEnabled } : {}),
         ...(d.demoUrl !== undefined ? { demoUrl: d.demoUrl } : {}),
+        ...(d.demoAccountEmail !== undefined ? { demoAccountEmail: d.demoAccountEmail } : {}),
+        ...(d.demoNotes !== undefined ? { demoNotes: d.demoNotes } : {}),
+        ...(d.clearDemoPassword
+          ? { demoAccountPasswordEnc: "" }
+          : d.demoAccountPassword && d.demoAccountPassword.trim().length > 0
+          ? { demoAccountPasswordEnc: encryptSecret(d.demoAccountPassword) }
+          : {}),
         ...(d.status !== undefined ? { status: d.status } : {}),
         ...(d.sortOrder !== undefined ? { sortOrder: d.sortOrder } : {}),
       },
     });
 
-    return NextResponse.json({ product: updated });
+    const { demoAccountPasswordEnc, ...rest } = updated;
+    return NextResponse.json({
+      product: { ...rest, demoAccountPasswordConfigured: Boolean(demoAccountPasswordEnc) },
+    });
   } catch (err) {
     console.error("PATCH /api/admin/products/[id] error:", err);
     return NextResponse.json({ error: "Gagal memperbarui produk." }, { status: 400 });

@@ -28,6 +28,7 @@ export interface PublicSiteSetting {
   websiteUrl: string;
   priceDisplayMode: "SHOW_PRICE" | "CONTACT_FOR_PRICE" | "AUTO";
   paymentMode: "mock" | "production";
+  demoGateEnabled: boolean;
   heroStats: HeroStat[];
   footerNote: string;
 }
@@ -58,6 +59,7 @@ export async function getSiteSettings(): Promise<PublicSiteSetting> {
       websiteUrl: "https://educatech.my.id",
       priceDisplayMode: "AUTO",
       paymentMode: "mock",
+      demoGateEnabled: true,
       heroStats: defaultStats,
       footerNote: "Independent Software Engineer & Systems Architect — educatech.my.id",
     };
@@ -78,6 +80,7 @@ export async function getSiteSettings(): Promise<PublicSiteSetting> {
     websiteUrl: row.websiteUrl,
     priceDisplayMode: (row.priceDisplayMode as PublicSiteSetting["priceDisplayMode"]) || "AUTO",
     paymentMode: row.paymentMode === "production" ? "production" : "mock",
+    demoGateEnabled: row.demoGateEnabled,
     heroStats: safeJsonParse<HeroStat[]>(row.heroStatsJson, defaultStats),
     footerNote: row.footerNote,
   };
@@ -96,7 +99,23 @@ export async function getPublishedProducts() {
   });
 
   return rows.map((p) => ({
-    ...p,
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    caseStudySublabel: p.caseStudySublabel,
+    category: p.category,
+    shortSummary: p.shortSummary,
+    fullDescription: p.fullDescription,
+    serverRequirements: p.serverRequirements,
+    installEstimate: p.installEstimate,
+    accentToken: p.accentToken,
+    bentoSpan: p.bentoSpan,
+    sourceFolder: p.sourceFolder,
+    demoAdapterType: p.demoAdapterType,
+    demoEnabled: p.demoEnabled,
+    demoUrl: p.demoUrl,
+    status: p.status,
+    sortOrder: p.sortOrder,
     features: safeJsonParse<string[]>(p.featuresJson, []),
     modules: safeJsonParse<ProductModule[]>(p.modulesJson, []),
     techStack: safeJsonParse<string[]>(p.techStackJson, []),
@@ -145,7 +164,23 @@ export async function getProductBySlug(slug: string) {
   });
 
   return {
-    ...product,
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    caseStudySublabel: product.caseStudySublabel,
+    category: product.category,
+    shortSummary: product.shortSummary,
+    fullDescription: product.fullDescription,
+    serverRequirements: product.serverRequirements,
+    installEstimate: product.installEstimate,
+    accentToken: product.accentToken,
+    bentoSpan: product.bentoSpan,
+    sourceFolder: product.sourceFolder,
+    demoAdapterType: product.demoAdapterType,
+    demoEnabled: product.demoEnabled,
+    demoUrl: product.demoUrl,
+    status: product.status,
+    sortOrder: product.sortOrder,
     features: safeJsonParse<string[]>(product.featuresJson, []),
     modules: safeJsonParse<ProductModule[]>(product.modulesJson, []),
     techStack: safeJsonParse<string[]>(product.techStackJson, []),

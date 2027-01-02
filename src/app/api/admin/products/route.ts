@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { encryptSecret } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { safeJsonParse } from "@/lib/utils";
 import { productSchema } from "@/lib/validators";
@@ -17,12 +18,16 @@ export async function GET() {
   });
 
   return NextResponse.json({
-    products: rows.map((p) => ({
-      ...p,
-      features: safeJsonParse<string[]>(p.featuresJson, []),
-      modules: safeJsonParse<ProductModule[]>(p.modulesJson, []),
-      techStack: safeJsonParse<string[]>(p.techStackJson, []),
-    })),
+    products: rows.map((p) => {
+      const { demoAccountPasswordEnc, ...rest } = p;
+      return {
+        ...rest,
+        demoAccountPasswordConfigured: Boolean(demoAccountPasswordEnc && demoAccountPasswordEnc.length > 0),
+        features: safeJsonParse<string[]>(p.featuresJson, []),
+        modules: safeJsonParse<ProductModule[]>(p.modulesJson, []),
+        techStack: safeJsonParse<string[]>(p.techStackJson, []),
+      };
+    }),
   });
 }
 
@@ -58,12 +63,19 @@ export async function POST(req: NextRequest) {
         bentoSpan: d.bentoSpan,
         demoEnabled: d.demoEnabled,
         demoUrl: d.demoUrl,
+        demoAccountEmail: d.demoAccountEmail || "",
+        demoAccountPasswordEnc: d.demoAccountPassword ? encryptSecret(d.demoAccountPassword) : "",
+        demoNotes: d.demoNotes || "",
         status: d.status,
         sortOrder: d.sortOrder,
       },
     });
 
-    return NextResponse.json({ product: created }, { status: 201 });
+    const { demoAccountPasswordEnc, ...rest } = created;
+    return NextResponse.json(
+      { product: { ...rest, demoAccountPasswordConfigured: Boolean(demoAccountPasswordEnc) } },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("POST /api/admin/products error:", err);
     return NextResponse.json(

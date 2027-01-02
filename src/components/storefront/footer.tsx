@@ -2,8 +2,15 @@ import Link from "next/link";
 import { Github, Globe, Layers, Mail, MessageCircle } from "lucide-react";
 import { buildWhatsappLink, DEMO_PROJECTS } from "@/lib/utils";
 import type { PublicSiteSetting } from "@/lib/queries";
+import { FooterDemoLink } from "./footer-demo-link";
 
-export function Footer({ settings }: { settings: PublicSiteSetting }) {
+export function Footer({
+  settings,
+  products,
+}: {
+  settings: PublicSiteSetting;
+  products?: Array<{ slug: string; name: string; demoUrl: string; demoEnabled: boolean }>;
+}) {
   const waHref = buildWhatsappLink(
     settings.whatsappNumber,
     `Halo ${settings.brandName}, saya tertarik berkonsultasi mengenai sistem aplikasi & jasa instalasi di ${settings.domain}.`
@@ -60,16 +67,19 @@ export function Footer({ settings }: { settings: PublicSiteSetting }) {
           <div>
             <h3 className="font-display text-sm font-semibold text-foreground">Live Demo Sandbox</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              {DEMO_PROJECTS.map((demo) => (
-                <li key={demo.slug}>
-                  <Link
-                    href={`/demo/${demo.slug}`}
-                    className="transition-colors hover:text-foreground"
-                  >
-                    {demo.label}
-                  </Link>
-                </li>
-              ))}
+              {DEMO_PROJECTS.map((demo) => {
+                const matched = products?.find((p) => p.slug === demo.slug);
+                return (
+                  <li key={demo.slug}>
+                    <FooterDemoLink
+                      slug={demo.slug}
+                      label={demo.label}
+                      demoUrl={matched?.demoUrl || `/demo/${demo.slug}`}
+                      demoGateEnabled={settings.demoGateEnabled}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

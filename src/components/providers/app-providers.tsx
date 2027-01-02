@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 import { ThemeProvider, useTheme } from "./theme-provider";
 import { CartProvider } from "./cart-provider";
+import { DemoAccessProvider } from "./demo-access-provider";
 
 function ThemedToaster() {
   const { theme } = useTheme();
@@ -16,8 +17,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
         <CartProvider>
-          {children}
-          <ThemedToaster />
+          <DemoAccessProvider>
+            {children}
+            <ThemedToaster />
+          </DemoAccessProvider>
         </CartProvider>
       </MotionConfig>
     </ThemeProvider>

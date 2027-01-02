@@ -28,6 +28,7 @@ export default async function HomePage() {
       <Navbar
         brandName={settings.brandName}
         domain={settings.domain}
+        demoGateEnabled={settings.demoGateEnabled}
         products={products.map((p) => ({
           slug: p.slug,
           name: p.name,
@@ -50,6 +51,7 @@ export default async function HomePage() {
         <BentoCatalog
           products={products}
           priceDisplayMode={settings.priceDisplayMode}
+          demoGateEnabled={settings.demoGateEnabled}
         />
 
         <PricingSection
@@ -62,7 +64,15 @@ export default async function HomePage() {
         <FaqSection faqs={faqs} />
       </main>
 
-      <Footer settings={settings} />
+      <Footer
+        settings={settings}
+        products={products.map((p) => ({
+          slug: p.slug,
+          name: p.name,
+          demoUrl: p.demoUrl,
+          demoEnabled: p.demoEnabled,
+        }))}
+      />
     </div>
   );
 }

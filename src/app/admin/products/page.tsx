@@ -42,6 +42,9 @@ interface ProductRow {
   bentoSpan: string;
   demoEnabled: boolean;
   demoUrl: string;
+  demoAccountEmail: string;
+  demoAccountPasswordConfigured: boolean;
+  demoNotes: string;
   status: string;
   sortOrder: number;
 }
@@ -61,6 +64,11 @@ const EMPTY_FORM = {
   bentoSpan: "normal",
   demoEnabled: true,
   demoUrl: "/demo/",
+  demoAccountEmail: "",
+  demoAccountPassword: "",
+  clearDemoPassword: false,
+  demoAccountPasswordConfigured: false,
+  demoNotes: "",
   status: "PUBLISHED",
   sortOrder: 0,
 };
@@ -111,6 +119,11 @@ export default function AdminProductsPage() {
       bentoSpan: p.bentoSpan,
       demoEnabled: p.demoEnabled,
       demoUrl: p.demoUrl,
+      demoAccountEmail: p.demoAccountEmail || "",
+      demoAccountPassword: "",
+      clearDemoPassword: false,
+      demoAccountPasswordConfigured: Boolean(p.demoAccountPasswordConfigured),
+      demoNotes: p.demoNotes || "",
       status: p.status,
       sortOrder: p.sortOrder,
     });
@@ -142,6 +155,13 @@ export default function AdminProductsPage() {
         bentoSpan: form.bentoSpan,
         demoEnabled: form.demoEnabled,
         demoUrl: form.demoUrl,
+        demoAccountEmail: form.demoAccountEmail,
+        demoNotes: form.demoNotes,
+        ...(form.clearDemoPassword
+          ? { clearDemoPassword: true }
+          : form.demoAccountPassword.trim()
+          ? { demoAccountPassword: form.demoAccountPassword }
+          : {}),
         status: form.status,
         sortOrder: Number(form.sortOrder) || 0,
       };
@@ -443,6 +463,65 @@ export default function AdminProductsPage() {
                 onCheckedChange={(checked) => setForm({ ...form, demoEnabled: checked })}
               />
               <Label htmlFor="p-demo-en">Tampilkan tombol Coba Live Demo</Label>
+            </div>
+
+            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4 space-y-3">
+              <div>
+                <p className="text-xs font-semibold text-foreground">
+                  Kredensial Akun Demo (Otomatis Dikirim via Email SMTP)
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  Kosongkan untuk memakai akun demo default bawaan (atau mode tanpa login untuk Qur&apos;an Learning).
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="p-demo-email" className="text-xs">Email Login Demo</Label>
+                  <Input
+                    id="p-demo-email"
+                    value={form.demoAccountEmail}
+                    onChange={(e) => setForm({ ...form, demoAccountEmail: e.target.value })}
+                    placeholder="admin.demo@educatech.my.id"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="p-demo-pass" className="text-xs">
+                    Password Demo {form.demoAccountPasswordConfigured && !form.clearDemoPassword ? "(Tersimpan)" : ""}
+                  </Label>
+                  <Input
+                    id="p-demo-pass"
+                    type="password"
+                    value={form.demoAccountPassword}
+                    onChange={(e) =>
+                      setForm({ ...form, demoAccountPassword: e.target.value, clearDemoPassword: false })
+                    }
+                    placeholder={
+                      form.demoAccountPasswordConfigured && !form.clearDemoPassword
+                        ? "Kosongkan jika tidak diubah"
+                        : "Default DEMO_DEFAULT_PASSWORD"
+                    }
+                    autoComplete="new-password"
+                  />
+                  {form.demoAccountPasswordConfigured && !form.clearDemoPassword && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, clearDemoPassword: true })}
+                      className="text-[11px] text-rose-500 hover:underline"
+                    >
+                      Hapus password khusus (kembali ke default)
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="p-demo-notes" className="text-xs">Catatan Tambahan di Email Demo (Opsional)</Label>
+                <Input
+                  id="p-demo-notes"
+                  value={form.demoNotes}
+                  onChange={(e) => setForm({ ...form, demoNotes: e.target.value })}
+                  placeholder="Mis. Role akun adalah Superadmin, silakan coba modul payroll..."
+                />
+              </div>
             </div>
 
             <DialogFooter>
