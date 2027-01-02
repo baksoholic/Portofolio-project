@@ -51,6 +51,50 @@ interface BentoCatalogProps {
 
 const CATEGORIES = ["Semua", "SDM & Operasional", "Pendidikan", "Bisnis & F&B", "Workflow"];
 
+/**
+ * Pack 2-col (wide) and 1-col (normal) cards into 3-column rows without
+ * leaving trailing holes or relying on CSS `grid-auto-flow: dense`, so the
+ * DOM order and keyboard Tab order always match the visual grid order.
+ */
+function packBentoForThreeCols(items: CatalogProduct[]): CatalogProduct[] {
+  const result: CatalogProduct[] = [];
+  const deferredWide: CatalogProduct[] = [];
+  let col = 0;
+
+  const flushDeferred = () => {
+    while (col === 0 && deferredWide.length > 0) {
+      const nextWide = deferredWide.shift()!;
+      result.push(nextWide);
+      col = 2;
+    }
+  };
+
+  for (const item of items) {
+    if (item.bentoSpan === "wide") {
+      if (col <= 1) {
+        result.push(item);
+        col += 2;
+        if (col >= 3) col = 0;
+      } else {
+        deferredWide.push(item);
+      }
+    } else {
+      result.push(item);
+      col = (col + 1) % 3;
+      if (col === 0) {
+        flushDeferred();
+      }
+    }
+  }
+
+  // Append any remaining wide items in order so no product is ever dropped.
+  if (deferredWide.length > 0) {
+    result.push(...deferredWide);
+  }
+
+  return result;
+}
+
 function getProductIcon(slug: string) {
   switch (slug) {
     case "hrms":
@@ -100,10 +144,18 @@ export function BentoCatalog({
   const [activeCategory, setActiveCategory] = React.useState("Semua");
   const { openDemoModal } = useDemoAccess();
 
-  const filtered =
-    activeCategory === "Semua"
-      ? products
-      : products.filter((p) => p.category === activeCategory);
+  const filtered = React.useMemo(() => {
+    if (activeCategory === "Semua") {
+      return packBentoForThreeCols(products);
+    }
+    return products.filter((p) => p.category === activeCategory);
+  }, [activeCategory, products]);
+
+  // Keep tablet 2-column rows filled when total cards are odd (e.g. 7 cards -> first wide spans 2).
+  const mdWideIndex =
+    activeCategory === "Semua" && filtered.length % 2 === 1
+      ? filtered.findIndex((p) => p.bentoSpan === "wide")
+      : -1;
 
   const handlePointerMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -111,10 +163,19 @@ export function BentoCatalog({
     e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
   };
 
+  const handleTabClick = (cat: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    setActiveCategory(cat);
+    e.currentTarget.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  };
+
   return (
     <section id="katalog" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
+        <div className="max-w-2xl xl:max-w-xl">
           <Badge variant="default" className="mb-3">
             Katalog Sistem Terintegrasi
           </Badge>
@@ -126,11 +187,11 @@ export function BentoCatalog({
           </p>
         </div>
 
-        {/* Category Filter Tabs with shared layoutId indicator */}
+        {/* Category Filter Tabs — always single row with horizontal scroll fallback on narrow screens */}
         <div
           role="tablist"
           aria-label="Filter kategori proyek"
-          className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-secondary/40 p-1.5"
+          className="flex w-fit max-w-full shrink-0 flex-nowrap items-center gap-1 overflow-x-auto scroll-px-2 snap-x snap-proximity rounded-xl border border-border bg-secondary/40 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {CATEGORIES.map((cat) => {
             const active = activeCategory === cat;
@@ -140,14 +201,15 @@ export function BentoCatalog({
                 role="tab"
                 type="button"
                 aria-selected={active}
-                onClick={() => setActiveCategory(cat)}
+                onClick={(e) => handleTabClick(cat, e)}
                 className={cn(
-                  "relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm",
+                  "relative shrink-0 snap-start whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:text-sm",
                   active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {active && (
                   <motion.span
+                    aria-hidden="true"
                     layoutId="catalog-filter-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
                     className="absolute inset-0 rounded-lg border border-border bg-card shadow-sm"
@@ -181,6 +243,7 @@ export function BentoCatalog({
 
             const isWide =
               activeCategory === "Semua" && product.bentoSpan === "wide";
+            const isMdWide = mdWideIndex === idx;
 
             return (
               <motion.article
@@ -194,6 +257,7 @@ export function BentoCatalog({
                 onMouseMove={handlePointerMove}
                 className={cn(
                   "bento-card group flex flex-col justify-between rounded-2xl p-6",
+                  isMdWide && "md:col-span-2",
                   isWide && "lg:col-span-2"
                 )}
               >

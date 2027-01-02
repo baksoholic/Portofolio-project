@@ -245,7 +245,7 @@ async function main() {
       demoEnabled: true,
       demoUrl: process.env.DEMO_MINI_ERP_URL || "/demo/mini-erp",
       status: "PUBLISHED",
-      sortOrder: 5,
+      sortOrder: 6,
     },
     {
       slug: "approval",
@@ -282,7 +282,7 @@ async function main() {
       demoEnabled: true,
       demoUrl: process.env.DEMO_APPROVAL_URL || "/demo/approval",
       status: "PUBLISHED",
-      sortOrder: 6,
+      sortOrder: 5,
     },
     {
       slug: "quran-learning",
