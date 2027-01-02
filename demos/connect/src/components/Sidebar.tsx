@@ -27,10 +27,6 @@ import {
   CalendarDays,
   Tags,
   ExternalLink,
-  BookOpen,
-  UserCheck,
-  CheckCircle2,
-  Images,
   ScrollText,
   MapPin,
   Wallet,
@@ -85,7 +81,6 @@ export default function Sidebar({
     kpi: true,
     master: true,
     system: true,
-    portal: true,
   });
 
   const toggleGroup = (id: string) => {
@@ -249,47 +244,6 @@ export default function Sidebar({
           href: "/change-password",
           icon: KeyRound,
           show: true,
-        },
-      ],
-    },
-    {
-      id: "portal",
-      label: "PORTAL APLIKASI EDU",
-      items: [
-        {
-          name: "KPI & Manajemen Dokumen",
-          href: "https://connect.educatech.my.id",
-          icon: LayoutDashboard,
-          show: true,
-          external: true,
-        },
-        {
-          name: "Manajemen Approval Bidang",
-          href: "https://approval.demo.educatech.my.id",
-          icon: CheckCircle2,
-          show: true,
-          external: true,
-        },
-        {
-          name: "HRMS EDU EDU",
-          href: "https://hrms.educatech.my.id",
-          icon: UserCheck,
-          show: true,
-          external: true,
-        },
-        {
-          name: "Perpustakaan SMPIT EDU",
-          href: "https://perpustakaan.demo.educatech.my.id",
-          icon: BookOpen,
-          show: true,
-          external: true,
-        },
-        {
-          name: "Cloud Storage Foto & Video Kegiatan",
-          href: "https://storage.demo.educatech.my.id",
-          icon: Images,
-          show: true,
-          external: true,
         },
       ],
     },

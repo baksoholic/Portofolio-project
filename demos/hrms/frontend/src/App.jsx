@@ -33,7 +33,6 @@ const RekapPresensiPage = lazy(() => import("@/pages/RekapPresensiPage"));
 const SecurityPage = lazy(() => import("@/pages/SecurityPage"));
 const CalendarPage = lazy(() => import("@/pages/CalendarPage"));
 const ActivityLogsPage = lazy(() => import("@/pages/ActivityLogsPage"));
-const UpaPage = lazy(() => import("@/pages/UpaPage"));
 const SmartDinasPage = lazy(() => import("@/pages/SmartDinasPage"));
 const AbkListPage = lazy(() => import("@/pages/AbkListPage"));
 const AbkFormPage = lazy(() => import("@/pages/AbkFormPage"));
@@ -42,7 +41,7 @@ function PageFallback() {
   return <PageSkeleton />;
 }
 
-function ProtectedRoute({ children, roles, allowAnalytics, allowEmployeeView, allowEmployeeEdit, allowUpaAccess, allowAbkAccess }) {
+function ProtectedRoute({ children, roles, allowAnalytics, allowEmployeeView, allowEmployeeEdit, allowAbkAccess }) {
   const { user, loading } = useAuth();
   if (loading) return <PageSkeleton fullScreen />;
   if (!user) return <Navigate to="/login" replace />;
@@ -50,7 +49,6 @@ function ProtectedRoute({ children, roles, allowAnalytics, allowEmployeeView, al
   if (allowAbkAccess && user.can_access_abk) return children;
   if (allowEmployeeView && user.employee_scope && user.employee_scope !== "self") return children;
   if (allowEmployeeEdit && user.can_edit_employees) return children;
-  if (allowUpaAccess && (user.role === "kabid_sdm" || user.is_pengelola_upa || user.is_upa_pembina || user.is_upa_anggota)) return children;
   if (roles && !roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
   return children;
 }
@@ -86,7 +84,6 @@ function AppRouter() {
           <Route path="/smart-dinas" element={<Navigate to="/dinasku" replace />} />
           <Route path="/layanan" element={<LayananPage />} />
           <Route path="/penilaian" element={<ProtectedRoute roles={["kabid_sdm", "pegawai", "keuangan", "kabid_keuangan", "admin", "viewer"]}><PenilaianPage /></ProtectedRoute>} />
-          <Route path="/upa" element={<ProtectedRoute roles={["viewer"]} allowUpaAccess><UpaPage /></ProtectedRoute>} />
           <Route path="/presensi" element={<ProtectedRoute roles={["admin", "kabid_sdm", "viewer", "kepala_unit", "kabid_pendidikan", "pegawai", "keuangan", "kabid_keuangan"]}><PresensiPage /></ProtectedRoute>} />
           <Route path="/rekap-presensi" element={<ProtectedRoute roles={["admin", "kabid_sdm", "viewer", "kepala_unit", "kabid_pendidikan", "pegawai", "keuangan", "kabid_keuangan"]}><RekapPresensiPage /></ProtectedRoute>} />
           <Route path="/analytics" element={<ProtectedRoute roles={["kabid_sdm", "kabid_keuangan", "viewer"]} allowAnalytics><AnalyticsPage /></ProtectedRoute>} />

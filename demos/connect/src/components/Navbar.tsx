@@ -16,8 +16,6 @@ import {
   FileSpreadsheet,
   KeyRound,
   ChevronRight,
-  LayoutGrid,
-  ExternalLink,
 } from "lucide-react";
 import NotificationDropdown from "./NotificationDropdown";
 import GlobalSearch from "./GlobalSearch";
@@ -52,10 +50,8 @@ export default function Navbar({ user, onOpenMobileMenu }: NavbarProps) {
   const pathname = usePathname();
   const [accountOpen, setAccountOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [portalOpen, setPortalOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
   const quickRef = useRef<HTMLDivElement>(null);
-  const portalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -64,9 +60,6 @@ export default function Navbar({ user, onOpenMobileMenu }: NavbarProps) {
       }
       if (quickRef.current && !quickRef.current.contains(e.target as Node)) {
         setQuickOpen(false);
-      }
-      if (portalRef.current && !portalRef.current.contains(e.target as Node)) {
-        setPortalOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -141,68 +134,10 @@ export default function Navbar({ user, onOpenMobileMenu }: NavbarProps) {
           <GlobalSearch />
         </div>
 
-        {/* Right: Online Users, Theme Toggle, Portal Switcher, Quick Action, Notifications, Profile Dropdown */}
+        {/* Right: Online Users, Theme Toggle, Quick Action, Notifications, Profile Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <OnlineUsersWidget currentUserId={user.id} />
           <ThemeToggle />
-
-          {/* Portal Aplikasi EDU Dropdown */}
-          <div ref={portalRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setPortalOpen((v) => !v)}
-              className="px-2.5 py-1.5 btn-ghost-glass"
-              title="Portal Aplikasi EDU EDU"
-            >
-              <LayoutGrid className="w-3.5 h-3.5 text-brand" />
-              <span className="hidden lg:inline">Portal EDU</span>
-            </button>
-
-            {portalOpen && (
-              <div className="absolute right-0 mt-2 w-72 glass-strong rounded-2xl shadow-xl py-2 z-50">
-                <p className="px-3.5 py-1 overline-label">
-                  Ekosistem Aplikasi EDU EDU
-                </p>
-                {[
-                  {
-                    name: "KPI Tracker & Manajemen Dokumen",
-                    url: "https://connect.educatech.my.id",
-                  },
-                  {
-                    name: "Manajemen Approval Bidang",
-                    url: "https://approval.demo.educatech.my.id",
-                  },
-                  {
-                    name: "Human Resources Management System (HRMS)",
-                    url: "https://hrms.educatech.my.id",
-                  },
-                  {
-                    name: "Perpustakaan SMPIT Edu Nusantara Demo",
-                    url: "https://perpustakaan.demo.educatech.my.id",
-                  },
-                  {
-                    name: "Cloud Storage Foto & Video Kegiatan",
-                    url: "https://storage.demo.educatech.my.id",
-                  },
-                ].map((app) => (
-                  <a
-                    key={app.url}
-                    href={app.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setPortalOpen(false)}
-                    className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs text-[#1F2937] hover:bg-[#E8F4ED]/70 hover:text-[#005929] transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-semibold truncate">{app.name}</p>
-                      <p className="text-[10px] text-[#6B7280] truncate">{app.url}</p>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#6B7280]" />
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
 
           {/* Quick Action Dropdown */}
           <div ref={quickRef} className="relative">

@@ -9,7 +9,7 @@ import MoodCheckinModal from "@/components/MoodCheckinModal";
 import MoodFloatingSummary from "@/components/MoodFloatingSummary";
 import OnlineUsersBar from "@/components/OnlineUsersBar";
 import PageSkeleton from "@/components/PageSkeleton";
-import { ChartPieSlice, Users, UserGear, SignOut, Buildings, Money, Receipt, Files, Gear, Megaphone, CalendarBlank, Star, ChartLine, Fingerprint, List, X, IdentificationCard, ShieldCheck, ClockCounterClockwise, UsersThree, CheckCircle, ArrowRight, Image as ImageIcon, Gauge, MapPin, ClockCountdown } from "@phosphor-icons/react";
+import { ChartPieSlice, Users, UserGear, SignOut, Buildings, Money, Receipt, Files, Gear, Megaphone, CalendarBlank, Star, ChartLine, Fingerprint, List, X, IdentificationCard, ShieldCheck, ClockCounterClockwise, Gauge, MapPin, ClockCountdown } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +28,6 @@ const navItems = [
   { to: "/rekap-presensi", label: "Rekap Presensi", icon: ClockCountdown, testid: "nav-rekap-presensi", roles: ["admin", "kabid_sdm", "viewer", "kepala_unit", "kabid_pendidikan"], allowEmployeeView: true },
   { to: "/rekap-presensi", label: "Presensi Saya", icon: ClockCountdown, testid: "nav-presensi-saya", roles: ["pegawai", "keuangan", "kabid_keuangan"], hideIfEmployeeView: true },
   { to: "/penilaian", label: "Penilaian", icon: Star, testid: "nav-penilaian", roles: ["kabid_sdm", "pegawai", "keuangan", "kabid_keuangan", "admin", "viewer"], atasanOnly: ["keuangan", "kabid_keuangan"] },
-  { to: "/upa", label: "Halaqoh / UPA", icon: UsersThree, testid: "nav-upa", roles: ["kabid_sdm", "viewer"], allowUpaAccess: true },
   { to: "/pengumuman", label: "Pengumuman", icon: Megaphone, testid: "nav-pengumuman", roles: ["admin", "viewer", "keuangan", "pegawai", "kabid_sdm", "kabid_keuangan"] },
   { to: "/kalender", label: "Kalender Akademik", icon: CalendarBlank, testid: "nav-kalender", roles: ["admin", "viewer", "keuangan", "pegawai", "kabid_sdm", "kabid_keuangan"] },
   { to: "/rekap", label: "Rekap Gaji", icon: Files, testid: "nav-rekap", roles: ["keuangan", "kabid_sdm", "kabid_keuangan", "viewer"] },
@@ -38,39 +37,6 @@ const navItems = [
   { to: "/aktivitas", label: "Log Aktivitas", icon: ClockCounterClockwise, testid: "nav-aktivitas", roles: ["kabid_sdm", "viewer"] },
   { to: "/master", label: "Data Master", icon: Gear, testid: "nav-master", roles: ["kabid_sdm", "viewer"] },
   { to: "/keamanan", label: "Keamanan Akun", icon: ShieldCheck, testid: "nav-keamanan", roles: ["admin", "viewer", "keuangan", "pegawai", "kabid_sdm", "kabid_keuangan"] },
-];
-
-const appShortcuts = [
-  {
-    label: "KPI Tracker & Manajemen Dokumen",
-    href: "https://connect.educatech.my.id",
-    icon: ChartLine,
-    testid: "shortcut-connect-suite",
-  },
-  {
-    label: "Manajemen Approval Bidang",
-    href: "https://approval.demo.educatech.my.id",
-    icon: CheckCircle,
-    testid: "shortcut-approveflow",
-  },
-  {
-    label: "Human Resources Management System (HRMS)",
-    href: "https://hrms.educatech.my.id",
-    icon: Users,
-    testid: "shortcut-thi-hrms",
-  },
-  {
-    label: "Perpustakaan SMPIT Edu Nusantara Demo",
-    href: "https://perpustakaan.demo.educatech.my.id",
-    icon: Files,
-    testid: "shortcut-thi-perpustakaan",
-  },
-  {
-    label: "Cloud Storage Foto & Video Kegiatan",
-    href: "https://storage.demo.educatech.my.id",
-    icon: ImageIcon,
-    testid: "shortcut-thi-storage",
-  },
 ];
 
 export default function Layout() {
@@ -177,8 +143,7 @@ export default function Layout() {
               (it.allowIfAtasan && isAtasan) ||
               (it.allowAnalytics && user?.can_view_analytics) ||
               (it.allowAbkAccess && user?.can_access_abk) ||
-              (it.allowEmployeeView && user?.employee_scope && user.employee_scope !== "self") ||
-              (it.allowUpaAccess && (user?.is_pengelola_upa || user?.is_upa_pembina || user?.is_upa_anggota));
+              (it.allowEmployeeView && user?.employee_scope && user.employee_scope !== "self");
             if (!allowed) return null;
             if (it.hideIfEmployeeView && user?.employee_scope && user.employee_scope !== "self") return null;
             const jabLow = (user?.jabatan || "").toLowerCase();
@@ -218,33 +183,6 @@ export default function Layout() {
               </NavLink>
             );
           })}
-
-          <div className="pt-4 mt-3 border-t border-[#E4E4E7]">
-            <div className="px-3 py-2 text-[10px] font-mono tracking-[0.2em] uppercase text-slate-400">
-              Aplikasi EDU EDU
-            </div>
-            <div className="space-y-1">
-              {appShortcuts.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid={item.testid}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2 rounded-sm text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition-colors group"
-                    title={item.href}
-                  >
-                    <Icon size={16} weight="bold" className="shrink-0 text-[#047857]" />
-                    <span className="flex-1 leading-snug">{item.label}</span>
-                    <ArrowRight size={13} weight="bold" className="shrink-0 text-slate-400 group-hover:text-[#047857] transition-colors" />
-                  </a>
-                );
-              })}
-            </div>
-          </div>
         </nav>
 
         <div className="p-3 border-t border-[#E4E4E7]">

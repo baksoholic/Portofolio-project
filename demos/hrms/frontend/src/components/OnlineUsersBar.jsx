@@ -40,7 +40,6 @@ function resolvePageLabel(pathname = "") {
   if (pathname.startsWith("/cuti")) return "Cuti & Izin";
   if (pathname.startsWith("/presensi")) return "Presensi";
   if (pathname.startsWith("/penilaian")) return "Penilaian";
-  if (pathname.startsWith("/upa")) return "Halaqoh / UPA";
   if (pathname.startsWith("/pengumuman")) return "Pengumuman";
   if (pathname.startsWith("/kalender")) return "Kalender Akademik";
   if (pathname.startsWith("/rekap")) return "Rekap Gaji";

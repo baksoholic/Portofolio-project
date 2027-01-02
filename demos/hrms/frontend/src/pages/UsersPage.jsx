@@ -71,7 +71,6 @@ const UserRow = memo(function UserRow({
   unitOptions = [],
   onChangeRole,
   onUpdateAllowedUnits,
-  onTogglePengelolaUpa,
   onVerifyEmail,
   onReset2fa,
   onOpenEdit,
@@ -131,11 +130,6 @@ const UserRow = memo(function UserRow({
           {u.must_change_password && (
             <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-orange-50 text-orange-700 border border-orange-200 font-medium">
               Wajib Ganti Sandi
-            </span>
-          )}
-          {u.is_pengelola_upa && (
-            <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-purple-50 text-[#7C3AED] border border-purple-200 font-medium">
-              Pengelola UPA
             </span>
           )}
         </div>
@@ -293,22 +287,6 @@ const UserRow = memo(function UserRow({
 
           {/* Action Buttons */}
           <div className="flex items-center gap-1">
-            {u.role !== "kabid_sdm" && (
-              <Button
-                variant={u.is_pengelola_upa ? "default" : "outline"}
-                size="sm"
-                onClick={() => onTogglePengelolaUpa(u)}
-                title="Tunjuk / Cabut kewenangan Pengelola UPA"
-                data-testid={`pengelola-upa-user-${u.email}`}
-                className={
-                  u.is_pengelola_upa
-                    ? "h-8 text-[10px] font-mono rounded-sm bg-[#7C3AED] hover:bg-[#6D28D9] text-white"
-                    : "h-8 text-[10px] font-mono rounded-sm"
-                }
-              >
-                {u.is_pengelola_upa ? "Pengelola UPA ✓" : "+ Pengelola UPA"}
-              </Button>
-            )}
             {!u.email_verified && (
               <Button
                 variant="ghost"
@@ -1108,18 +1086,6 @@ export default function UsersPage() {
     }
   }, [load, confirm]);
 
-  const togglePengelolaUpaUser = useCallback(async (u) => {
-    try {
-      const next = !u.is_pengelola_upa;
-      await api.patch(`/upa/managers/${u.user_id}`, { is_pengelola_upa: next });
-      toast.success(next ? `${u.name} ditunjuk sebagai Pengelola UPA` : `Akses Pengelola UPA untuk ${u.name} dicabut`);
-      await load();
-      if (u.user_id === currentUser?.user_id) refreshAuth?.();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || "Gagal mengubah Pengelola UPA");
-    }
-  }, [currentUser?.user_id, load, refreshAuth]);
-
   const handleVerifyUserEmail = useCallback(async (u) => {
     try {
       await api.post(`/users/${u.user_id}/verify-email`);
@@ -1226,7 +1192,6 @@ export default function UsersPage() {
               unitOptions={unitOptions}
               onChangeRole={changeRole}
               onUpdateAllowedUnits={updateAllowedUnits}
-              onTogglePengelolaUpa={togglePengelolaUpaUser}
               onVerifyEmail={handleVerifyUserEmail}
               onReset2fa={handleReset2fa}
               onOpenEdit={handleOpenEdit}
