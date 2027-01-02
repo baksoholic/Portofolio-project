@@ -55,11 +55,7 @@ export default async function HomePage() {
           demoGateEnabled={settings.demoGateEnabled}
         />
 
-        <DemoGallery
-          products={products}
-          domain={settings.domain}
-          demoGateEnabled={settings.demoGateEnabled}
-        />
+        <DemoGallery products={products} />
 
         <PricingSection
           packages={globalPackages}

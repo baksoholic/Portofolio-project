@@ -219,44 +219,38 @@ dialog::backdrop {
   }
 }
 
-/* Scroll-snap screenshot showcase */
-.demo-gallery-track {
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  touch-action: manipulation;
-  scrollbar-width: none;
+/* Sticky stacking screenshot cards with scroll-driven compositor animation */
+.sticky-stack-card {
+  transform-origin: center top;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.demo-gallery-track::-webkit-scrollbar {
-  display: none;
-}
-
-.demo-gallery-slide {
-  scroll-snap-align: center;
-  container-type: scroll-state;
-}
-
-.demo-gallery-card {
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.35s ease;
+@keyframes stack-card-reveal {
+  from {
+    transform: translateY(20px) scale(0.97);
+    opacity: 0.88;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .demo-gallery-track {
-    scroll-behavior: smooth;
-  }
-
-  @supports (container-type: scroll-state) {
-    @container scroll-state(snapped: x) {
-      .demo-gallery-card {
-        border-color: rgba(99, 102, 241, 0.5);
-      }
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .sticky-stack-card {
+      animation: stack-card-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demo-gallery-card {
-    transition: none !important;
+  .sticky-stack-card {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }
 
