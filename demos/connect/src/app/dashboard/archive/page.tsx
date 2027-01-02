@@ -49,7 +49,7 @@ export default function GlobalArchivePage() {
           </h1>
           <p className="text-xs text-gray-500 mt-1">
             {isYayasan
-              ? "Repositori terpusat seluruh surat-menyurat, dokumen, dan laporan lintas unit EDU EDU."
+              ? "Repositori terpusat seluruh surat-menyurat, dokumen, dan laporan lintas unit Edu Nusantara Demo."
               : `Repositori arsip khusus unit ${user.unitName}.`}
           </p>
         </div>

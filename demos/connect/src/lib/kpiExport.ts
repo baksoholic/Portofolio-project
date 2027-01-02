@@ -44,8 +44,8 @@ export function exportToPdf(params: {
   const { filename, title, subtitle, columns, rows, summaryText } = params;
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
-  // Header Banner Hijau EDU EDU
-  doc.setFillColor(0, 89, 41); // #005929
+  // Header Banner Indigo Demo
+  doc.setFillColor(79, 70, 229); // #4F46E5
   doc.rect(0, 0, 297, 26, "F");
 
   doc.setTextColor(255, 255, 255);

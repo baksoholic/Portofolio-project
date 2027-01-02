@@ -56,8 +56,8 @@ export const BEBAN_OPTIONS: [string, string][] = [
   ["6104", "Beban Sewa & Pemeliharaan"],
   ["6105", "Beban Perlengkapan & Kemasan"],
 ];
-export const UNIT_KERJA = ["TK", "RA HK", "SDIT MOTHI", "SDIT EDU", "SMPIT HATHI", "SMAIT", "Yayasan"];
-export const UNIT_SEKOLAH = ["TK", "RA HK", "SDIT MOTHI", "SDIT EDU", "SMPIT HATHI", "SMAIT"];
+export const UNIT_KERJA = ["TK", "PAUD Cendekia", "SD Nusantara 02", "SD Nusantara 01", "SMP Nusantara 02", "SMA Nusantara", "Pusat"];
+export const UNIT_SEKOLAH = ["TK", "PAUD Cendekia", "SD Nusantara 02", "SD Nusantara 01", "SMP Nusantara 02", "SMA Nusantara"];
 export const ROLE_OPTIONS: Record<string, string> = {
   super_admin: "Super Admin / Kabid Usaha",
   admin_keuangan: "Admin Keuangan / Akuntansi",

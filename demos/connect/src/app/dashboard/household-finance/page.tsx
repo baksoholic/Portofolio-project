@@ -395,7 +395,7 @@ export default function HouseholdFinancePage() {
     const wb = XLSX.utils.book_new();
 
     const rekapRows = [
-      ["LAPORAN REKAP KAS RUMAH TANGGA EDU EDU", "", ""],
+      ["LAPORAN REKAP KAS RUMAH TANGGA DEMO", "", ""],
       [
         "Periode",
         dateFrom || dateTo ? `${dateFrom || "Awal"} s/d ${dateTo || "Sekarang"}` : "Semua Periode",
@@ -522,7 +522,7 @@ export default function HouseholdFinancePage() {
             Pelaporan Keuangan Kerumahtanggaan
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Kas Operasional &amp; Pengurusan Aset Rumah Tangga EDU EDU &bull; Dilengkapi foto bukti langsung dari kamera HP &amp; link Google Drive.
+            Kas Operasional &amp; Pengurusan Aset Rumah Tangga Demo &bull; Dilengkapi foto bukti langsung dari kamera HP &amp; link Google Drive.
           </p>
         </div>
 

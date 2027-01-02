@@ -48,7 +48,7 @@ def render_receipt(s: dict) -> tuple[str, str]:
 <tr>{_td('Subtotal')}{_td(rp(s['subtotal']), True)}</tr>{extra}
 <tr><td style="padding:10px 8px;font-weight:bold">TOTAL</td><td style="padding:10px 8px;text-align:right;font-weight:bold;color:#005929">{rp(s['total'])}</td></tr>{pay}</table>
 {poin}<p style="font-size:12px;color:#64748B">Riwayat belanja lengkap tersedia di Portal Pegawai → Riwayat Belanja. Jazakumullah khairan.</p></td></tr>
-<tr><td style="padding:12px 24px;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0">Dikirim oleh {escape(EMAIL_FROM_NAME)} · Business Division EDU EDU. Kami tidak pernah meminta kata sandi melalui email.</td></tr>
+<tr><td style="padding:12px 24px;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0">Dikirim oleh {escape(EMAIL_FROM_NAME)} · Business Division Demo. Kami tidak pernah meminta kata sandi melalui email.</td></tr>
 </table></td></tr></table>"""
     return subject, html
 

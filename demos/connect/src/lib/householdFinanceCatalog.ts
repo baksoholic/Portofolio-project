@@ -1,5 +1,5 @@
 /**
- * Katalog & Helper Modul Keuangan Kerumahtanggaan (Kas RT Yayasan EDU EDU)
+ * Katalog & Helper Modul Keuangan Kerumahtanggaan (Kas RT Demo)
  */
 
 export function canAccessHouseholdFinance(user?: {

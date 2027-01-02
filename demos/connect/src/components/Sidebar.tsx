@@ -430,7 +430,7 @@ export default function Sidebar({
       {/* Institutional Footer */}
       {(!collapsed || isMobile) && (
         <div className="mx-3 mt-6 p-3 rounded-xl glass">
-          <p className="overline-label">EDU EDU</p>
+          <p className="overline-label">EDU NUSANTARA</p>
           <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed italic">
             &ldquo;Berakar Iman, Bertumbuh Ilmu, Berdampak Mulia.&rdquo;
           </p>

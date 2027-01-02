@@ -17,7 +17,7 @@ export default function RegisterPage() {
         <p className="text-xs text-gray-600 leading-relaxed">
           Pendaftaran akun mandiri tidak tersedia. Akun pengguna{" "}
           <strong>Connect Suite</strong> hanya dikelola oleh{" "}
-          <strong>Superadmin EDU EDU</strong> atau disinkronkan melalui{" "}
+          <strong>Superadmin Demo</strong> atau disinkronkan melalui{" "}
           <strong>HRMS</strong>.
         </p>
         <div className="pt-2">

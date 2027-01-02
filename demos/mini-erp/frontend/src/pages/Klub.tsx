@@ -25,7 +25,7 @@ const refresh = () => ["klub-members", "klub-programs", "spp", "dashboard", "pay
 
 function waLink(i: SppInvoice) {
   const hp = i.hp.replace(/\D/g, "").replace(/^0/, "62");
-  const msg = `Assalamu'alaikum ${i.ortu_nama || "Bapak/Ibu"}, kami mengingatkan SPP ${i.program_nama} (${UNIT_LABEL[i.unit]}) untuk ${i.member_nama} periode ${bulan(i.periode)} sebesar ${rp(i.nominal)}, jatuh tempo ${tgl(i.jatuh_tempo)} (No. ${i.no}). Jazakumullah khairan. — Business Division EDU EDU`;
+  const msg = `Assalamu'alaikum ${i.ortu_nama || "Bapak/Ibu"}, kami mengingatkan SPP ${i.program_nama} (${UNIT_LABEL[i.unit]}) untuk ${i.member_nama} periode ${bulan(i.periode)} sebesar ${rp(i.nominal)}, jatuh tempo ${tgl(i.jatuh_tempo)} (No. ${i.no}). Jazakumullah khairan. — Business Division Demo`;
   return `https://wa.me/${hp}?text=${encodeURIComponent(msg)}`;
 }
 

@@ -418,7 +418,7 @@ function CreateUserDialog({ open, onOpenChange, pegawai, pegawaiByEmail, unitOpt
               spellCheck="false"
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              placeholder="nama@tunas-harapan.sch.id"
+              placeholder="nama@educatech.my.id"
               className="rounded-sm"
             />
           </div>
@@ -629,7 +629,7 @@ function EditUserDialog({ open, onOpenChange, target, currentUserId, onSaved, on
               spellCheck="false"
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              placeholder="nama@tunas-harapan.sch.id"
+              placeholder="nama@educatech.my.id"
               className="rounded-sm font-mono"
             />
             <p className="text-[11px] text-slate-500 mt-1">

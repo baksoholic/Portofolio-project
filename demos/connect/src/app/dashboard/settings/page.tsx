@@ -696,7 +696,7 @@ export default function SettingsPage() {
               type="text"
               value={smtpFrom}
               onChange={(e) => setSmtpFrom(e.target.value)}
-              placeholder='"Connect Suite EDU EDU" <admin.demo@educatech.my.id>'
+              placeholder='"Connect Suite Demo" <admin.demo@educatech.my.id>'
               className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200"
             />
           </div>

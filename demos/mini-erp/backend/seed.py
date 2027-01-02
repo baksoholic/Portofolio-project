@@ -41,17 +41,17 @@ PACKAGES = [
 ]
 STUDENTS = [
     ("2401001", "Aisyah Putri", "TK", "TK B", "Bpk. Hasan", "081300000001"),
-    ("2401002", "Umar Al Faruq", "RA HK", "RA A", "Ibu Laila", "081300000002"),
-    ("2301003", "Zahra Salsabila", "SDIT EDU", "3A", "Bpk. Imam", "081300000003"),
-    ("2301004", "Bilal Ramadhan", "SDIT EDU", "3A", "Ibu Ratna", "081300000004"),
-    ("2201005", "Khadijah Nur", "SDIT MOTHI", "4B", "Bpk. Rahmat", "081300000005"),
-    ("2201006", "Hamzah Fadil", "SDIT MOTHI", "5A", "Ibu Sari", "081300000006"),
-    ("2101007", "Salman Hakim", "SMPIT HATHI", "7A", "Bpk. Joko", "081300000007"),
-    ("2101008", "Maryam Hanifah", "SMPIT HATHI", "8B", "Ibu Nia", "081300000008"),
-    ("2001009", "Fikri Ananda", "SMAIT", "10 IPA", "Bpk. Agus", "081300000009"),
-    ("2001010", "Nabila Azka", "SMAIT", "11 IPS", "Ibu Dian", "081300000010"),
+    ("2401002", "Umar Al Faruq", "PAUD Cendekia", "PAUD A", "Ibu Laila", "081300000002"),
+    ("2301003", "Zahra Salsabila", "SD Nusantara 01", "3A", "Bpk. Imam", "081300000003"),
+    ("2301004", "Bilal Ramadhan", "SD Nusantara 01", "3A", "Ibu Ratna", "081300000004"),
+    ("2201005", "Khadijah Nur", "SD Nusantara 02", "4B", "Bpk. Rahmat", "081300000005"),
+    ("2201006", "Hamzah Fadil", "SD Nusantara 02", "5A", "Ibu Sari", "081300000006"),
+    ("2101007", "Salman Hakim", "SMP Nusantara 02", "7A", "Bpk. Joko", "081300000007"),
+    ("2101008", "Maryam Hanifah", "SMP Nusantara 02", "8B", "Ibu Nia", "081300000008"),
+    ("2001009", "Fikri Ananda", "SMA Nusantara", "10 IPA", "Bpk. Agus", "081300000009"),
+    ("2001010", "Nabila Azka", "SMA Nusantara", "11 IPS", "Ibu Dian", "081300000010"),
     ("2401011", "Rayyan Akbar", "TK", "TK A", "Bpk. Fajar", "081300000011"),
-    ("2301012", "Aqila Shafa", "SDIT EDU", "1B", "Ibu Wulan", "081300000012"),
+    ("2301012", "Aqila Shafa", "SD Nusantara 01", "1B", "Ibu Wulan", "081300000012"),
 ]
 KITCHEN = [("Beras", "Beras", "kg", 13500), ("Ayam Potong", "Lauk", "kg", 36000), ("Ikan Tongkol", "Lauk", "kg", 32000),
            ("Telur", "Lauk", "kg", 26000), ("Sayur Bayam & Kangkung", "Sayuran", "ikat", 4000),
@@ -110,7 +110,7 @@ async def main(reset: bool):
         await db.kitchen_items.insert_one(dict(doc)); items.append(doc)
 
     def pkg_for(s):
-        return pkgs[2] if s["unit"] in ("TK", "RA HK") else pkgs[3] if s["unit"].startswith("SDIT") else pkgs[4]
+        return pkgs[2] if s["unit"] in ("TK", "PAUD Cendekia") else pkgs[3] if s["unit"].startswith("SD") else pkgs[4]
 
     fin_plan = {120: (emps[6], "Laptop ASUS Vivobook 14", "Elektronik", 7_500_000, "PERSEN", 15, 500_000, 12),
                 90: (emps[2], "Sepeda Motor Honda Beat", "Kendaraan", 18_900_000, "PERSEN", 18, 2_000_000, 24),

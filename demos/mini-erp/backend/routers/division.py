@@ -315,7 +315,7 @@ def _slip_html(s: dict) -> str:
 <tr><td style="padding:20px 24px"><table style="width:100%;border-collapse:collapse;font-size:14px">{rows}
 <tr><td style="padding:10px 8px;font-weight:bold">Total potongan</td><td style="padding:10px 8px;text-align:right;font-weight:bold;color:#005929">{rp(s['total'])}</td></tr></table>
 <p style="font-size:12px;color:#64748B">Rincian lengkap tersedia di Portal Pegawai → Slip Potongan. Cocokkan dengan slip gaji HRMS Anda.</p></td></tr>
-<tr><td style="padding:12px 24px;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0">Dikirim oleh {escape(EMAIL_FROM_NAME)} · Business Division EDU EDU. Kami tidak pernah meminta kata sandi melalui email.</td></tr>
+<tr><td style="padding:12px 24px;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0">Dikirim oleh {escape(EMAIL_FROM_NAME)} · Business Division Demo. Kami tidak pernah meminta kata sandi melalui email.</td></tr>
 </table></td></tr></table>"""
 
 

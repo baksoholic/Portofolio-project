@@ -436,7 +436,7 @@ export default function Users() {
                   list="edit-unit-options"
                   value={editForm.unit}
                   onChange={(e) => setEditForm((f) => ({ ...f, unit: e.target.value.toUpperCase() }))}
-                  placeholder="Mis. SDIT MOTHI"
+                  placeholder="Mis. SD Nusantara 01"
                   className={cn(inputCls, "mt-1")}
                   data-testid="edit-user-unit-input"
                 />

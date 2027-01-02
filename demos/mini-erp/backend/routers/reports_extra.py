@@ -119,7 +119,7 @@ def render_summary(s: dict) -> tuple[str, str]:
 <table role="presentation" width="600" style="background:#ffffff;border-radius:12px;font-family:Arial,sans-serif;color:#0F172A">
 <tr><td style="background:#005929;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0">
 <div style="font-size:11px;letter-spacing:2px;color:#F7D78A">RINGKASAN HARIAN</div>
-<div style="font-size:20px;font-weight:bold;margin-top:4px">Unit Usaha EDU EDU · {escape(d)}</div></td></tr>
+<div style="font-size:20px;font-weight:bold;margin-top:4px">Unit Usaha Demo · {escape(d)}</div></td></tr>
 <tr><td style="padding:20px 24px">
 <table role="presentation" width="100%"><tr>
 <td style="padding:10px;background:#EDF7F1;border-radius:8px"><div style="font-size:11px;color:#005929">PENJUALAN EDU MART</div><div style="font-size:18px;font-weight:bold">{rp(s['total_penjualan'])}</div><div style="font-size:11px;color:#64748B">{s['transaksi']} transaksi</div></td>

@@ -90,7 +90,7 @@ def build_courses() -> list[dict]:
 
     c2 = Course(
         title="Adab & Keteladanan Pendidik Muslim", category="Karakter & Keislaman", units=["TKIT", "SDIT", "SMPIT", "SMAIT"],
-        description="Menghidupkan nilai-nilai adab, keikhlasan, dan keteladanan Rasulullah ﷺ dalam keseharian sebagai pendidik di lingkungan EDU EDU.",
+        description="Menghidupkan nilai-nilai adab, keikhlasan, dan keteladanan Rasulullah ﷺ dalam keseharian sebagai pendidik di lingkungan Edu Nusantara Demo.",
         thumbnail=IMG["b"], deadline=d(45), passing_grade=75, max_attempts=2, final_duration_minutes=15,
         modules=[
             mod("Pertemuan 1 — Ikhlas & Niat Mendidik", "Meluruskan niat sebagai fondasi profesi guru.",

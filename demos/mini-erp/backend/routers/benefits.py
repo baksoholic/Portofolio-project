@@ -1,4 +1,4 @@
-"""Deposit Bulanan Edu Mart (akumulatif, kecuali unit Sepatan) & e-Voucher Belanja (sekali pakai, integrasi HRMS)."""
+"""Deposit Bulanan Edu Mart (akumulatif, kecuali cabang yang dikecualikan) & e-Voucher Belanja (sekali pakai, integrasi HRMS)."""
 import hmac
 import os
 import secrets
@@ -73,7 +73,7 @@ def _unit_excluded(unit: str, excluded: list[str]) -> bool:
     u = (unit or "").strip().lower()
     if excluded:
         return any(u == x.strip().lower() for x in excluded if x.strip())
-    return "sepatan" in u
+    return "cabang b" in u
 
 
 def _gen_voucher_code() -> str:

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# Script Otomatisasi Deployment & Update Sistem Persuratan EDU EDU
+# Script Otomatisasi Deployment & Update Sistem Persuratan Connect Suite Demo
 # Menjalankan Git Pull, Build Docker Container, dan Restart Service di Ubuntu Server
 # ==============================================================================
 

@@ -519,7 +519,7 @@ export default function GajiForm() {
                             <Input type="number" min={0} step={10000} value={form.voucher_nominal || 0} onChange={e => set("voucher_nominal", parseFloat(e.target.value) || 0)} className="rounded-sm font-mono" />
                           </Field>
                           <Field label="Nama Event / Program">
-                            <Input value={form.voucher_event_program || ""} onChange={e => set("voucher_event_program", e.target.value)} placeholder="Mis. Milad EDU EDU 2026" className="rounded-sm" />
+                            <Input value={form.voucher_event_program || ""} onChange={e => set("voucher_event_program", e.target.value)} placeholder="Mis. Apresiasi Tahunan 2026" className="rounded-sm" />
                           </Field>
                           <Field label="Kedaluwarsa (expired_at)">
                             <Input type="date" value={form.voucher_expired_at || ""} onChange={e => set("voucher_expired_at", e.target.value)} className="rounded-sm font-mono" />

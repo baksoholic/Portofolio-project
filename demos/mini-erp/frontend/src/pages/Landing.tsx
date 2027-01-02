@@ -130,7 +130,7 @@ export default function Landing() {
           <div className="animate-fade-up">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-gold-bright backdrop-blur">
               <ShieldCheck className="size-3.5" />
-              Portal Member & Unit Usaha EDU EDU
+              Portal Member & Unit Usaha Demo
             </div>
             <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               Belanja, katering & layanan pegawai dalam satu portal.

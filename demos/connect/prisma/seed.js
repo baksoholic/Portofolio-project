@@ -4,17 +4,17 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding database Connect Suite (Persuratan, Approval Berjenjang & KPI Tracking)...');
+  console.log('Seeding database Connect Suite Demo (Educatech)...');
 
   // 1. Roles (RBAC)
   const roles = [
     { name: 'SUPERADMIN', description: 'Super Admin - Akses penuh seluruh fitur, setting, pengguna, master KPI & input KPI' },
-    { name: 'YAYASAN', description: 'Pengurus Yayasan (Ketua, Bendahara, Sekretaris) - Akses semua dokumen, approval, & lihat KPI' },
+    { name: 'YAYASAN', description: 'Pengurus Eksekutif (Ketua, Bendahara, Sekretaris) - Akses semua dokumen, approval, & lihat KPI' },
     { name: 'KEPALA_BIDANG', description: 'Kepala Bidang (Pendidikan, Keuangan, Sarpras, Bisnis) - Dokumen izin, KPI bidang & ajukan approval' },
-    { name: 'KEPALA_UNIT', description: 'Kepala Unit Sekolah - Dokumen izin & KPI unit sendiri' },
+    { name: 'KEPALA_UNIT', description: 'Kepala Unit - Dokumen izin & KPI unit sendiri' },
     { name: 'STAFF_TU', description: 'Staff TU Unit - Kelola dokumen internal unit (penomoran terpisah), tanpa akses KPI' },
     { name: 'PIC_KPI', description: 'Penanggung jawab input realisasi indikator KPI' },
-    { name: 'REVIEWER', description: 'Satgas Monev / Tim Monitoring - Review dan verifikasi realisasi KPI' },
+    { name: 'REVIEWER', description: 'Tim Monitoring & Evaluasi - Review dan verifikasi realisasi KPI' },
   ];
 
   const roleMap = {};
@@ -27,32 +27,30 @@ async function main() {
     roleMap[r.name] = role.id;
   }
 
-  // 2. Struktur Organisasi Yayasan, 4 Bidang, Satgas & 8 Unit Sekolah
-  const yayasanRoot = await prisma.unit.upsert({
+  // 2. Struktur Organisasi Demo (Netral, tanpa identitas lembaga asli)
+  const rootOrg = await prisma.unit.upsert({
     where: { code: 'YAYASAN' },
-    update: { name: 'Pengurus Yayasan / BPH EDU EDU', category: 'YAYASAN' },
-    create: { code: 'YAYASAN', name: 'Pengurus Yayasan / BPH EDU EDU', category: 'YAYASAN' },
+    update: { name: 'Pengurus Pusat Edu Nusantara', category: 'YAYASAN' },
+    create: { code: 'YAYASAN', name: 'Pengurus Pusat Edu Nusantara', category: 'YAYASAN' },
   });
 
   const unitsData = [
-    // 4 Bidang + Satgas
-    { code: 'BID_PENDIDIKAN', name: 'Bidang Pendidikan', category: 'BIDANG', parentId: yayasanRoot.id },
-    { code: 'BID_KEUANGAN', name: 'Bidang Keuangan', category: 'BIDANG', parentId: yayasanRoot.id },
-    { code: 'BID_SARPRAS', name: 'Bidang Sarana & Prasarana', category: 'BIDANG', parentId: yayasanRoot.id },
-    { code: 'BID_BISNIS', name: 'Bidang Bisnis', category: 'BIDANG', parentId: yayasanRoot.id },
-    { code: 'SATGAS_MONEV', name: 'Satgas Monitoring, Evaluasi & Mutu', category: 'SATGAS', parentId: yayasanRoot.id },
-    // 8 Unit Sekolah
-    { code: 'TKIT_THI', name: 'TKIT EDU', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'SDIT_THI', name: 'SDIT EDU', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'SMPIT_THI', name: 'SMPIT EDU', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'SMAIT_THI', name: 'SMAIT EDU', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'RA_HK', name: 'RA Husnul Khotimah', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'SDIT_MOTHI', name: 'SDIT MOTHI', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'SMPIT_HATHI', name: 'SMPIT HATHI', category: 'UNIT', parentId: yayasanRoot.id },
-    { code: 'SDIT_BAITHI', name: 'SDIT BAITHI', category: 'UNIT', parentId: yayasanRoot.id },
+    { code: 'BID_PENDIDIKAN', name: 'Bidang Pendidikan', category: 'BIDANG', parentId: rootOrg.id },
+    { code: 'BID_KEUANGAN', name: 'Bidang Keuangan', category: 'BIDANG', parentId: rootOrg.id },
+    { code: 'BID_SARPRAS', name: 'Bidang Sarana & Prasarana', category: 'BIDANG', parentId: rootOrg.id },
+    { code: 'BID_BISNIS', name: 'Bidang Bisnis', category: 'BIDANG', parentId: rootOrg.id },
+    { code: 'SATGAS_MONEV', name: 'Tim Monitoring, Evaluasi & Mutu', category: 'SATGAS', parentId: rootOrg.id },
+    { code: 'UNIT_TK', name: 'TK Nusantara Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_SD1', name: 'SD Nusantara 01 Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_SMP1', name: 'SMP Nusantara 01 Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_SMA1', name: 'SMA Nusantara 01 Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_PAUD', name: 'PAUD Cendekia Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_SD2', name: 'SD Nusantara 02 Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_SMP2', name: 'SMP Nusantara 02 Demo', category: 'UNIT', parentId: rootOrg.id },
+    { code: 'UNIT_SD3', name: 'SD Nusantara 03 Demo', category: 'UNIT', parentId: rootOrg.id },
   ];
 
-  const unitMap = { YAYASAN: yayasanRoot.id };
+  const unitMap = { YAYASAN: rootOrg.id };
   for (const u of unitsData) {
     const unit = await prisma.unit.upsert({
       where: { code: u.code },
@@ -62,13 +60,14 @@ async function main() {
     unitMap[u.code] = unit.id;
   }
 
-  // 3. Default Superadmin & Akun Pengurus Yayasan / Unit
-  const defaultSuperAdminHash = await bcrypt.hash('DemoUser#2027', 10);
-  const passwordHash = await bcrypt.hash('DemoUser#2027', 10);
+  // 3. Default Superadmin & Akun Demo
+  const defaultPassword = process.env.DEMO_DEFAULT_PASSWORD || 'DemoUser#2027';
+  const passwordHash = await bcrypt.hash(defaultPassword, 10);
 
   const primaryAdmin = await prisma.user.upsert({
     where: { email: 'admin.demo@educatech.my.id' },
     update: {
+      name: 'Super Admin Demo',
       roleId: roleMap['SUPERADMIN'],
       unitId: unitMap['YAYASAN'],
       roleLocked: true,
@@ -76,9 +75,9 @@ async function main() {
       isActive: true,
     },
     create: {
-      name: 'Super Admin EDU EDU',
+      name: 'Super Admin Demo',
       email: 'admin.demo@educatech.my.id',
-      passwordHash: defaultSuperAdminHash,
+      passwordHash,
       roleId: roleMap['SUPERADMIN'],
       unitId: unitMap['YAYASAN'],
       roleLocked: true,
@@ -90,76 +89,54 @@ async function main() {
 
   const demoUsers = [
     {
-      name: 'Ketua Yayasan EDU EDU',
+      name: 'Budi Santoso (Ketua Demo)',
       email: 'ketua.yayasan@demo.educatech.my.id',
       passwordHash,
       roleId: roleMap['YAYASAN'],
       unitId: unitMap['YAYASAN'],
       subRole: 'KETUA',
-      position: 'Ketua Yayasan',
+      position: 'Ketua Pengurus',
       isEmailVerified: true,
     },
     {
-      name: 'Bendahara Yayasan EDU EDU',
+      name: 'Rina Marlina (Bendahara Demo)',
       email: 'bendahara.yayasan@demo.educatech.my.id',
       passwordHash,
       roleId: roleMap['YAYASAN'],
       unitId: unitMap['YAYASAN'],
       subRole: 'BENDAHARA',
-      position: 'Bendahara Yayasan',
+      position: 'Bendahara',
       isEmailVerified: true,
     },
     {
-      name: 'Sekretaris Yayasan EDU EDU',
+      name: 'Agus Hidayat (Sekretaris Demo)',
       email: 'sekretaris.yayasan@demo.educatech.my.id',
       passwordHash,
       roleId: roleMap['YAYASAN'],
       unitId: unitMap['YAYASAN'],
       subRole: 'SEKRETARIS',
-      position: 'Sekretaris Yayasan',
+      position: 'Sekretaris',
+      isEmailVerified: true,
+    },
+    {
+      name: 'Dewi Anggraini (Kabid Pendidikan Demo)',
+      email: 'kabid.pendidikan@demo.educatech.my.id',
+      passwordHash,
+      roleId: roleMap['KEPALA_BIDANG'],
+      unitId: unitMap['BID_PENDIDIKAN'],
+      position: 'Kepala Bidang Pendidikan',
+      isEmailVerified: true,
+    },
+    {
+      name: 'Fajar Pratama (Kepala Unit SD Demo)',
+      email: 'kepala.unit@demo.educatech.my.id',
+      passwordHash,
+      roleId: roleMap['KEPALA_UNIT'],
+      unitId: unitMap['UNIT_SD1'],
+      position: 'Kepala SD Nusantara 01',
       isEmailVerified: true,
     },
   ];
-
-  // Hapus akun demo fiktif jika sebelumnya pernah ter-seed
-  const removedDemoEmails = [
-    'kepala.sd@demo.educatech.my.id',
-    'tu.sd@demo.educatech.my.id',
-    'kabid.keuangan@demo.educatech.my.id',
-    'kabid.pendidikan@demo.educatech.my.id',
-  ];
-  const removedUsers = await prisma.user.findMany({
-    where: { email: { in: removedDemoEmails } },
-    select: { id: true },
-  });
-  if (removedUsers.length > 0) {
-    const removedIds = removedUsers.map((u) => u.id);
-    await prisma.kpiIndicator.updateMany({
-      where: { picId: { in: removedIds } },
-      data: { picId: primaryAdmin.id },
-    });
-    await prisma.document.updateMany({
-      where: { uploaderId: { in: removedIds } },
-      data: { uploaderId: primaryAdmin.id },
-    });
-    await prisma.document.updateMany({
-      where: { approvedById: { in: removedIds } },
-      data: { approvedById: null },
-    });
-    await prisma.documentAccess.deleteMany({
-      where: { userId: { in: removedIds } },
-    });
-    await prisma.documentApprovalStep.updateMany({
-      where: { approverUserId: { in: removedIds } },
-      data: { approverUserId: null },
-    });
-    await prisma.notification.deleteMany({
-      where: { userId: { in: removedIds } },
-    });
-    await prisma.user.deleteMany({
-      where: { id: { in: removedIds } },
-    });
-  }
 
   const userMap = { 'admin.demo@educatech.my.id': primaryAdmin.id };
   for (const u of demoUsers) {
@@ -178,29 +155,24 @@ async function main() {
     userMap[u.email] = created.id;
   }
 
-  // 4. Default Alur Persetujuan Berjenjang (Approval Flow)
+  // 4. Default Alur Persetujuan Berjenjang
   const defaultFlows = [
     { documentCategory: 'PROPOSAL', stepOrder: 1, stepName: 'Verifikasi Kepala Bidang', approverRole: 'KEPALA_BIDANG', approverSubRole: null },
-    { documentCategory: 'PROPOSAL', stepOrder: 2, stepName: 'Persetujuan Sekretaris Yayasan', approverRole: 'YAYASAN', approverSubRole: 'SEKRETARIS' },
-    { documentCategory: 'PROPOSAL', stepOrder: 3, stepName: 'Approval Ketua Yayasan', approverRole: 'YAYASAN', approverSubRole: 'KETUA' },
+    { documentCategory: 'PROPOSAL', stepOrder: 2, stepName: 'Persetujuan Sekretaris', approverRole: 'YAYASAN', approverSubRole: 'SEKRETARIS' },
+    { documentCategory: 'PROPOSAL', stepOrder: 3, stepName: 'Approval Ketua', approverRole: 'YAYASAN', approverSubRole: 'KETUA' },
     { documentCategory: 'LAPORAN_KEUANGAN', stepOrder: 1, stepName: 'Verifikasi Kabid Keuangan', approverRole: 'KEPALA_BIDANG', approverSubRole: null },
-    { documentCategory: 'LAPORAN_KEUANGAN', stepOrder: 2, stepName: 'Approval Bendahara Yayasan', approverRole: 'YAYASAN', approverSubRole: 'BENDAHARA' },
-    { documentCategory: 'SURAT_MASUK', stepOrder: 1, stepName: 'Persetujuan Sekretaris Yayasan', approverRole: 'YAYASAN', approverSubRole: 'SEKRETARIS' },
+    { documentCategory: 'LAPORAN_KEUANGAN', stepOrder: 2, stepName: 'Approval Bendahara', approverRole: 'YAYASAN', approverSubRole: 'BENDAHARA' },
+    { documentCategory: 'SURAT_MASUK', stepOrder: 1, stepName: 'Persetujuan Sekretaris', approverRole: 'YAYASAN', approverSubRole: 'SEKRETARIS' },
   ];
 
   for (const f of defaultFlows) {
     const exists = await prisma.approvalFlow.findFirst({
-      where: {
-        documentCategory: f.documentCategory,
-        stepName: f.stepName,
-      },
+      where: { documentCategory: f.documentCategory, stepName: f.stepName },
     });
-    if (!exists) {
-      await prisma.approvalFlow.create({ data: f });
-    }
+    if (!exists) await prisma.approvalFlow.create({ data: f });
   }
 
-  // 5. Periode Penilaian Tahun Pelajaran 2026/2027 (Juli 2026 - Juni 2027)
+  // 5. Periode Akademik 2026/2027
   const period2627 = await prisma.academicPeriod.upsert({
     where: { name: '2026/2027' },
     update: { isActive: true },
@@ -213,11 +185,11 @@ async function main() {
     },
   });
 
-  // 6. Empat Perspektif Balanced Scorecard (Financial, Customer, Internal Process, Learn & Growth)
+  // 6. Perspektif Balanced Scorecard
   const perspectives = [
     { code: 'FINANCIAL', name: 'Financial', description: 'Keberlanjutan keuangan, efisiensi anggaran, dan akuntabilitas finansial', sortOrder: 1 },
-    { code: 'CUSTOMER', name: 'Customer', description: 'Kepuasan siswa, orang tua, mitra, pertumbuhan PPDB, dan citra lembaga', sortOrder: 2 },
-    { code: 'INTERNAL_PROCESS', name: 'Internal Process', description: 'Mutu pembelajaran, tahfidz & karakter, SOP, digitalisasi, dan tata kelola', sortOrder: 3 },
+    { code: 'CUSTOMER', name: 'Customer', description: 'Kepuasan siswa, orang tua, mitra, pertumbuhan penerimaan, dan citra lembaga', sortOrder: 2 },
+    { code: 'INTERNAL_PROCESS', name: 'Internal Process', description: 'Mutu pembelajaran, SOP, digitalisasi, dan tata kelola', sortOrder: 3 },
     { code: 'LEARN_GROWTH', name: 'Learn & Growth', description: 'Kompetensi SDM, kepemimpinan, pelatihan guru/pegawai, dan inovasi', sortOrder: 4 },
   ];
 
@@ -231,135 +203,319 @@ async function main() {
     perspMap[p.code] = created.id;
   }
 
-  // Migrasi indikator lama (jika sebelumnya memakai 8 perspektif) ke 4 perspektif BSC lalu hapus perspektif lama
-  const legacyPerspectiveMapping = {
-    LEADERSHIP: 'LEARN_GROWTH',
-    HUMAN_CAPITAL: 'LEARN_GROWTH',
-    LEARNING: 'INTERNAL_PROCESS',
-    QURAN_CHARACTER: 'INTERNAL_PROCESS',
-    QUALITY_SYSTEM: 'INTERNAL_PROCESS',
-    DIGITAL: 'INTERNAL_PROCESS',
-    GROWTH: 'CUSTOMER',
-  };
-  for (const [oldCode, newCode] of Object.entries(legacyPerspectiveMapping)) {
-    const oldPersp = await prisma.strategicPerspective.findUnique({ where: { code: oldCode } });
-    if (oldPersp) {
-      await prisma.kpiIndicator.updateMany({
-        where: { perspectiveId: oldPersp.id },
-        data: { perspectiveId: perspMap[newCode] },
-      });
-      await prisma.strategicPerspective.delete({ where: { id: oldPersp.id } });
-    }
-  }
-
-  // 7. Kategori KPI (8 Agenda Transformasi + Kategori Operasional)
+  // 7. Kategori KPI
   const categories = [
-    { name: 'Leadership', description: 'Agenda Transformasi: Kepemimpinan transformasional, tata kelola, dan budaya mutu' },
-    { name: 'Learning', description: 'Agenda Transformasi: Kualitas pembelajaran, kurikulum, dan prestasi akademik siswa' },
-    { name: 'Quran & Character', description: 'Agenda Transformasi: Tahfidz Al-Quran, adab, dan pembinaan karakter islami' },
-    { name: 'Human Capital', description: 'Agenda Transformasi: Kompetensi guru/pegawai, sertifikasi, dan kesejahteraan SDM' },
-    { name: 'Quality & System', description: 'Agenda Transformasi: Standar operasional prosedur (SOP), akreditasi, dan audit mutu' },
-    { name: 'Digital', description: 'Agenda Transformasi: Digitalisasi layanan pendidikan, HRIS, dan tata kelola persuratan' },
-    { name: 'Financial Sustainability', description: 'Agenda Transformasi: Kemandirian finansial, efisiensi anggaran, dan akuntabilitas keuangan' },
-    { name: 'Growth & Partnership', description: 'Agenda Transformasi: Pertumbuhan jumlah siswa, ekspansi unit, dan kemitraan eksternal' },
     { name: 'Akademik & Kurikulum', description: 'Indikator mutu pembelajaran dan hasil belajar' },
-    { name: 'Keagamaan & Tahfidz', description: 'Program Al-Quran dan pembentukan karakter islami' },
     { name: 'Tata Kelola & Mutu', description: 'Kepatuhan SOP, audit mutu, dan kepuasan pemangku kepentingan' },
     { name: 'SDM & Pengembangan Guru', description: 'Pelatihan, kehadiran, dan kinerja tenaga pendidik' },
     { name: 'Keuangan & Sarpras', description: 'Realisasi anggaran, efisiensi biaya, dan pemeliharaan fasilitas' },
+    { name: 'Digital', description: 'Digitalisasi layanan administrasi, HRIS, dan tata kelola persuratan' },
     { name: 'PPDB & Kemitraan', description: 'Penerimaan peserta didik baru dan kerjasama eksternal' },
   ];
 
+  const catMap = {};
   for (const c of categories) {
-    await prisma.kpiCategory.upsert({
+    const created = await prisma.kpiCategory.upsert({
       where: { name: c.name },
       update: { description: c.description },
       create: c,
     });
+    catMap[c.name] = created.id;
   }
 
-  // (Indikator KPI tidak di-seed default agar tidak mencampuri data KPI real)
+  // 8. Sample KPI Indicators, Realizations & Work Programs (dummy)
+  const kpiSeed = [
+    {
+      code: 'KPI-FIN-01',
+      name: 'Rasio Serapan Anggaran Operasional',
+      description: 'Persentase realisasi anggaran dibanding rencana kerja tahunan (data dummy).',
+      perspectiveId: perspMap['FINANCIAL'],
+      categoryId: catMap['Keuangan & Sarpras'],
+      bidangId: unitMap['BID_KEUANGAN'],
+      unitId: unitMap['YAYASAN'],
+      picId: userMap['bendahara.yayasan@demo.educatech.my.id'],
+      measurementUnit: '%',
+      annualTarget: 95,
+      q1Target: 25,
+      q2Target: 50,
+      q3Target: 75,
+      q4Target: 95,
+      weight: 15,
+      q1Real: 24,
+      q2Real: 48,
+    },
+    {
+      code: 'KPI-CUS-01',
+      name: 'Indeks Kepuasan Orang Tua & Siswa',
+      description: 'Hasil survei kepuasan layanan pendidikan semesteran skala 0–100 (dummy).',
+      perspectiveId: perspMap['CUSTOMER'],
+      categoryId: catMap['Tata Kelola & Mutu'],
+      bidangId: unitMap['BID_PENDIDIKAN'],
+      unitId: unitMap['UNIT_SD1'],
+      picId: userMap['kepala.unit@demo.educatech.my.id'],
+      measurementUnit: 'Skor',
+      annualTarget: 88,
+      q1Target: 82,
+      q2Target: 85,
+      q3Target: 87,
+      q4Target: 88,
+      weight: 20,
+      q1Real: 84,
+      q2Real: 86,
+    },
+    {
+      code: 'KPI-CUS-02',
+      name: 'Pencapaian Target Penerimaan Siswa Baru',
+      description: 'Persentase ketercapaian kuota peserta didik baru tahun ajaran (dummy).',
+      perspectiveId: perspMap['CUSTOMER'],
+      categoryId: catMap['PPDB & Kemitraan'],
+      bidangId: unitMap['BID_PENDIDIKAN'],
+      unitId: unitMap['UNIT_SMP1'],
+      picId: userMap['kabid.pendidikan@demo.educatech.my.id'],
+      measurementUnit: '%',
+      annualTarget: 100,
+      q1Target: 30,
+      q2Target: 65,
+      q3Target: 90,
+      q4Target: 100,
+      weight: 15,
+      q1Real: 34,
+      q2Real: 60,
+    },
+    {
+      code: 'KPI-INT-01',
+      name: 'Kepatuhan Pelaporan Administrasi Digital',
+      description: 'Persentase unit yang mengunggah laporan tepat waktu via portal (dummy).',
+      perspectiveId: perspMap['INTERNAL_PROCESS'],
+      categoryId: catMap['Digital'],
+      bidangId: unitMap['BID_SARPRAS'],
+      unitId: unitMap['YAYASAN'],
+      picId: userMap['sekretaris.yayasan@demo.educatech.my.id'],
+      measurementUnit: '%',
+      annualTarget: 98,
+      q1Target: 90,
+      q2Target: 94,
+      q3Target: 96,
+      q4Target: 98,
+      weight: 20,
+      q1Real: 88,
+      q2Real: 95,
+    },
+    {
+      code: 'KPI-INT-02',
+      name: 'Ketuntasan Modul Ajar & Kurikulum',
+      description: 'Persentase guru dengan perangkat pembelajaran terverifikasi (dummy).',
+      perspectiveId: perspMap['INTERNAL_PROCESS'],
+      categoryId: catMap['Akademik & Kurikulum'],
+      bidangId: unitMap['BID_PENDIDIKAN'],
+      unitId: unitMap['UNIT_SD1'],
+      picId: userMap['kepala.unit@demo.educatech.my.id'],
+      measurementUnit: '%',
+      annualTarget: 100,
+      q1Target: 85,
+      q2Target: 92,
+      q3Target: 97,
+      q4Target: 100,
+      weight: 15,
+      q1Real: 86,
+      q2Real: 90,
+    },
+    {
+      code: 'KPI-LRN-01',
+      name: 'Partisipasi Pelatihan & Sertifikasi Guru',
+      description: 'Jumlah jam pelatihan per pendidik selama 1 tahun ajaran (dummy).',
+      perspectiveId: perspMap['LEARN_GROWTH'],
+      categoryId: catMap['SDM & Pengembangan Guru'],
+      bidangId: unitMap['BID_PENDIDIKAN'],
+      unitId: unitMap['YAYASAN'],
+      picId: userMap['kabid.pendidikan@demo.educatech.my.id'],
+      measurementUnit: 'Jam',
+      annualTarget: 40,
+      q1Target: 10,
+      q2Target: 20,
+      q3Target: 30,
+      q4Target: 40,
+      weight: 15,
+      q1Real: 12,
+      q2Real: 22,
+    },
+  ];
+
+  const indicatorIds = {};
+  for (const item of kpiSeed) {
+    const ind = await prisma.kpiIndicator.upsert({
+      where: { code_periodId: { code: item.code, periodId: period2627.id } },
+      update: { name: item.name, description: item.description },
+      create: {
+        code: item.code,
+        name: item.name,
+        description: item.description,
+        periodId: period2627.id,
+        perspectiveId: item.perspectiveId,
+        categoryId: item.categoryId,
+        bidangId: item.bidangId,
+        unitId: item.unitId,
+        picId: item.picId,
+        measurementUnit: item.measurementUnit,
+        annualTarget: item.annualTarget,
+        q1Target: item.q1Target,
+        q2Target: item.q2Target,
+        q3Target: item.q3Target,
+        q4Target: item.q4Target,
+        weight: item.weight,
+      },
+    });
+    indicatorIds[item.code] = ind.id;
+
+    for (const [q, tgt, realVal, wfStatus] of [
+      [1, item.q1Target, item.q1Real, 'APPROVED'],
+      [2, item.q2Target, item.q2Real, 'SUBMITTED'],
+    ]) {
+      const pct = tgt > 0 ? Math.min(120, Math.round((realVal / tgt) * 1000) / 10) : 0;
+      const color = pct >= 95 ? 'GREEN' : pct >= 80 ? 'YELLOW' : 'RED';
+      const weighted = Math.round(((Math.min(pct, 100) * item.weight) / 100) * 100) / 100;
+      await prisma.kpiRealization.upsert({
+        where: { indicatorId_periodId_quarter: { indicatorId: ind.id, periodId: period2627.id, quarter: q } },
+        update: {},
+        create: {
+          indicatorId: ind.id,
+          periodId: period2627.id,
+          quarter: q,
+          targetValue: tgt,
+          realizationValue: realVal,
+          achievementPct: pct,
+          weightedScore: weighted,
+          statusColor: color,
+          workflowStatus: wfStatus,
+          achievementNote: `Data simulasi capaian Triwulan ${q} untuk demonstrasi dashboard.`,
+          submittedById: item.picId,
+          submittedAt: new Date(),
+          ...(wfStatus === 'APPROVED' ? { approvedById: primaryAdmin.id, approvedAt: new Date() } : {}),
+        },
+      });
+    }
+  }
+
+  // Sample Work Programs
+  if ((await prisma.workProgram.count()) === 0) {
+    const wp1 = await prisma.workProgram.create({
+      data: {
+        name: 'Digitalisasi Arsip & Persuratan Terpadu',
+        objective: 'Mengurangi penggunaan kertas hingga 80% dengan alur persetujuan elektronik.',
+        successIndicator: 'Seluruh unit aktif mengirim surat & laporan melalui portal',
+        target: '100% unit terintegrasi Q2',
+        timeline: 'Juli – Desember 2026',
+        budget: 25000000,
+        status: 'IN_PROGRESS',
+        realizationPct: 75,
+        unitId: unitMap['BID_SARPRAS'],
+        periodId: period2627.id,
+        picId: primaryAdmin.id,
+      },
+    });
+    const wp2 = await prisma.workProgram.create({
+      data: {
+        name: 'Program Upskilling Pendidik 40 JP',
+        objective: 'Meningkatkan kompetensi pedagogik dan asesmen digital guru.',
+        successIndicator: '95% guru menyelesaikan modul pelatihan tahunan',
+        target: '40 JP per guru / tahun',
+        timeline: 'Agustus 2026 – Mei 2027',
+        budget: 45000000,
+        status: 'IN_PROGRESS',
+        realizationPct: 55,
+        unitId: unitMap['BID_PENDIDIKAN'],
+        periodId: period2627.id,
+        picId: userMap['kabid.pendidikan@demo.educatech.my.id'],
+      },
+    });
+    const wp3 = await prisma.workProgram.create({
+      data: {
+        name: 'Audit Efisiensi Anggaran & Pengadaan',
+        objective: 'Menjaga akuntabilitas dan keseimbangan arus kas operasional.',
+        successIndicator: 'Selisih realisasi vs RKAS maksimal 5%',
+        target: 'Laporan audit bulanan tepat waktu',
+        timeline: 'Juli 2026 – Juni 2027',
+        budget: 15000000,
+        status: 'COMPLETED',
+        realizationPct: 100,
+        unitId: unitMap['BID_KEUANGAN'],
+        periodId: period2627.id,
+        picId: userMap['bendahara.yayasan@demo.educatech.my.id'],
+      },
+    });
+    await prisma.workProgramKpi.createMany({
+      data: [
+        { workProgramId: wp1.id, indicatorId: indicatorIds['KPI-INT-01'] },
+        { workProgramId: wp2.id, indicatorId: indicatorIds['KPI-LRN-01'] },
+        { workProgramId: wp3.id, indicatorId: indicatorIds['KPI-FIN-01'] },
+      ],
+    });
+  }
 
   // 9. Sample Kalender Akademik TP 2026/2027
-  const existingEventsCount = await prisma.academicEvent.count();
-  if (existingEventsCount === 0) {
-    const sampleEvents = [
-      {
-        title: 'Awal Tahun Pelajaran 2026/2027 & MPLS',
-        description: 'Hari pertama masuk sekolah dan Masa Pengenalan Lingkungan Sekolah seluruh unit EDU EDU.',
-        category: 'KEGIATAN_AKADEMIK',
-        startDate: new Date('2026-07-13T07:00:00Z'),
-        endDate: new Date('2026-07-15T15:00:00Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'HUT Kemerdekaan RI ke-81',
-        description: 'Libur Nasional & Upacara Peringatan Kemerdekaan RI di lingkungan EDU EDU.',
-        category: 'LIBUR_NASIONAL',
-        startDate: new Date('2026-08-17T00:00:00Z'),
-        endDate: new Date('2026-08-17T23:59:59Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'Penilaian Tengah Semester (PTS) Ganjil',
-        description: 'Pelaksanaan asesmen sumatif tengah semester ganjil seluruh unit sekolah.',
-        category: 'UJIAN_ASESMEN',
-        startDate: new Date('2026-09-21T07:00:00Z'),
-        endDate: new Date('2026-09-25T14:00:00Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'Batas Input Realisasi KPI Triwulan 1',
-        description: 'Batas akhir pelaporan realisasi KPI Triwulan 1 (Juli–September 2026) oleh Kepala Bidang & Unit.',
-        category: 'DEADLINE_KPI',
-        startDate: new Date('2026-10-05T08:00:00Z'),
-        endDate: new Date('2026-10-05T17:00:00Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'Rapat Koordinasi & Evaluasi Kinerja Yayasan',
-        description: 'Quarterly Executive Review bersama Pengurus Yayasan, Kepala Bidang, dan Kepala Unit.',
-        category: 'RAPAT_YAYASAN',
-        startDate: new Date('2026-12-14T08:30:00Z'),
-        endDate: new Date('2026-12-14T15:30:00Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'Pembagian Rapor Semester Ganjil',
-        description: 'Penerimaan laporan hasil belajar siswa semester ganjil TP 2026/2027.',
-        category: 'RAPOR_WISUDA',
-        startDate: new Date('2026-12-19T08:00:00Z'),
-        endDate: new Date('2026-12-19T13:00:00Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'Libur Semester Ganjil',
-        description: 'Libur akhir semester ganjil bagi peserta didik.',
-        category: 'LIBUR_SEKOLAH',
-        startDate: new Date('2026-12-21T00:00:00Z'),
-        endDate: new Date('2027-01-02T23:59:59Z'),
-        periodId: period2627.id,
-      },
-      {
-        title: 'Batas Input Realisasi KPI Triwulan 2',
-        description: 'Batas akhir pelaporan realisasi KPI Triwulan 2 (Oktober–Desember 2026).',
-        category: 'DEADLINE_KPI',
-        startDate: new Date('2027-01-05T08:00:00Z'),
-        endDate: new Date('2027-01-05T17:00:00Z'),
-        periodId: period2627.id,
-      },
-    ];
-    await prisma.academicEvent.createMany({ data: sampleEvents });
+  if ((await prisma.academicEvent.count()) === 0) {
+    await prisma.academicEvent.createMany({
+      data: [
+        {
+          title: 'Awal Tahun Pelajaran 2026/2027 & MPLS',
+          description: 'Hari pertama masuk sekolah dan masa pengenalan lingkungan seluruh unit demo.',
+          category: 'KEGIATAN_AKADEMIK',
+          startDate: new Date('2026-07-13T07:00:00Z'),
+          endDate: new Date('2026-07-15T15:00:00Z'),
+          periodId: period2627.id,
+        },
+        {
+          title: 'HUT Kemerdekaan RI ke-81',
+          description: 'Libur Nasional & upacara peringatan kemerdekaan di lingkungan kampus demo.',
+          category: 'LIBUR_NASIONAL',
+          startDate: new Date('2026-08-17T00:00:00Z'),
+          endDate: new Date('2026-08-17T23:59:59Z'),
+          periodId: period2627.id,
+        },
+        {
+          title: 'Penilaian Tengah Semester (PTS) Ganjil',
+          description: 'Pelaksanaan asesmen sumatif tengah semester ganjil seluruh unit.',
+          category: 'UJIAN_ASESMEN',
+          startDate: new Date('2026-09-21T07:00:00Z'),
+          endDate: new Date('2026-09-25T14:00:00Z'),
+          periodId: period2627.id,
+        },
+        {
+          title: 'Batas Input Realisasi KPI Triwulan 1',
+          description: 'Batas akhir pelaporan realisasi KPI Triwulan 1 oleh Kepala Bidang & Unit.',
+          category: 'DEADLINE_KPI',
+          startDate: new Date('2026-10-05T08:00:00Z'),
+          endDate: new Date('2026-10-05T17:00:00Z'),
+          periodId: period2627.id,
+        },
+        {
+          title: 'Rapat Koordinasi & Evaluasi Kinerja',
+          description: 'Quarterly Executive Review bersama pimpinan bidang dan kepala unit.',
+          category: 'RAPAT_YAYASAN',
+          startDate: new Date('2026-12-14T08:30:00Z'),
+          endDate: new Date('2026-12-14T15:30:00Z'),
+          periodId: period2627.id,
+        },
+        {
+          title: 'Batas Input Realisasi KPI Triwulan 2',
+          description: 'Batas akhir pelaporan realisasi KPI Triwulan 2 (Oktober–Desember 2026).',
+          category: 'DEADLINE_KPI',
+          startDate: new Date('2027-01-05T08:00:00Z'),
+          endDate: new Date('2027-01-05T17:00:00Z'),
+          periodId: period2627.id,
+        },
+      ],
+    });
   }
 
   // 10. Master Tipe / Jenis Dokumen
   const defaultDocTypes = [
     { code: 'SURAT_MASUK', name: 'Surat Masuk', direction: 'MASUK', description: 'Surat resmi yang diterima dari pihak eksternal atau antar unit', sortOrder: 1 },
-    { code: 'SURAT_KELUAR', name: 'Surat Keluar', direction: 'KELUAR', description: 'Surat resmi yang diterbitkan oleh unit atau yayasan', sortOrder: 2 },
-    { code: 'APPROVAL', name: 'Approval / Pengajuan Persetujuan', direction: 'KELUAR', description: 'Dokumen pengajuan persetujuan resmi ke Pengurus Yayasan', sortOrder: 3 },
-    { code: 'NOTULENSI', name: 'Notulensi Rapat', direction: 'BOTH', description: 'Catatan resmi hasil rapat koordinasi atau rapat yayasan', sortOrder: 4 },
+    { code: 'SURAT_KELUAR', name: 'Surat Keluar', direction: 'KELUAR', description: 'Surat resmi yang diterbitkan oleh unit atau kantor pusat', sortOrder: 2 },
+    { code: 'APPROVAL', name: 'Approval / Pengajuan Persetujuan', direction: 'KELUAR', description: 'Dokumen pengajuan persetujuan resmi ke pimpinan', sortOrder: 3 },
+    { code: 'NOTULENSI', name: 'Notulensi Rapat', direction: 'BOTH', description: 'Catatan resmi hasil rapat koordinasi', sortOrder: 4 },
     { code: 'LAPORAN_BULANAN', name: 'Laporan Bulanan', direction: 'MASUK', description: 'Laporan rutin bulanan unit kerja dan bidang', sortOrder: 5 },
-    { code: 'LAPORAN_KEUANGAN', name: 'Laporan Keuangan', direction: 'MASUK', description: 'Laporan realisasi anggaran dan keuangan unit/yayasan', sortOrder: 6 },
+    { code: 'LAPORAN_KEUANGAN', name: 'Laporan Keuangan', direction: 'MASUK', description: 'Laporan realisasi anggaran dan keuangan', sortOrder: 6 },
     { code: 'LAPORAN_KEGIATAN', name: 'Laporan Kegiatan', direction: 'MASUK', description: 'Laporan pertanggungjawaban pelaksanaan kegiatan', sortOrder: 7 },
     { code: 'PROPOSAL', name: 'Proposal', direction: 'KELUAR', description: 'Proposal pengajuan program kerja atau kegiatan baru', sortOrder: 8 },
     { code: 'LAINNYA', name: 'Lainnya', direction: 'BOTH', description: 'Dokumen pendukung atau arsip umum lainnya', sortOrder: 9 },
@@ -373,7 +529,99 @@ async function main() {
     });
   }
 
-  console.log('Seeding selesai! Default Superadmin: admin.demo@educatech.my.id');
+  // 11. Sample Documents (data dummy)
+  if ((await prisma.document.count()) === 0) {
+    const sampleDocs = [
+      {
+        documentNumber: '001/SM/DEMO/VII/2026',
+        title: 'Undangan Forum Koordinasi Pendidikan Daerah',
+        description: 'Contoh surat masuk eksternal untuk simulasi disposisi.',
+        category: 'SURAT_MASUK',
+        mainCategory: 'SURAT_MASUK',
+        documentYear: 2026,
+        documentDate: new Date('2026-07-10T08:00:00Z'),
+        originalFilename: 'undangan-forum-demo.pdf',
+        storedFilename: 'demo-doc-001.pdf',
+        gdriveFileId: 'demo-local-001',
+        gdriveWebViewLink: '#',
+        gdriveDownloadLink: '#',
+        mimeType: 'application/pdf',
+        fileSizeBytes: 124500,
+        uploaderId: primaryAdmin.id,
+        unitId: unitMap['YAYASAN'],
+        status: 'APPROVED',
+        approvedById: userMap['sekretaris.yayasan@demo.educatech.my.id'],
+        approvedAt: new Date('2026-07-11T09:00:00Z'),
+      },
+      {
+        documentNumber: '002/PROP/DEMO/IX/2026',
+        title: 'Proposal Pengadaan Laboratorium Komputer Unit SD',
+        description: 'Contoh dokumen proposal dengan persetujuan berjenjang (menunggu review).',
+        category: 'PROPOSAL',
+        mainCategory: 'DOKUMEN',
+        documentYear: 2026,
+        documentDate: new Date('2026-09-14T08:00:00Z'),
+        originalFilename: 'proposal-lab-komputer-demo.pdf',
+        storedFilename: 'demo-doc-002.pdf',
+        gdriveFileId: 'demo-local-002',
+        gdriveWebViewLink: '#',
+        gdriveDownloadLink: '#',
+        mimeType: 'application/pdf',
+        fileSizeBytes: 482000,
+        uploaderId: userMap['kepala.unit@demo.educatech.my.id'],
+        unitId: unitMap['UNIT_SD1'],
+        status: 'SUBMITTED',
+      },
+      {
+        documentNumber: '003/LK/DEMO/X/2026',
+        title: 'Laporan Realisasi Anggaran Triwulan I TP 2026/2027',
+        description: 'Rekapitulasi serapan anggaran seluruh unit kerja (dummy).',
+        category: 'LAPORAN_KEUANGAN',
+        mainCategory: 'LAPORAN',
+        reportPeriod: 'Triwulan I 2026/2027',
+        documentYear: 2026,
+        documentDate: new Date('2026-10-06T08:00:00Z'),
+        originalFilename: 'laporan-keuangan-q1-demo.pdf',
+        storedFilename: 'demo-doc-003.pdf',
+        gdriveFileId: 'demo-local-003',
+        gdriveWebViewLink: '#',
+        gdriveDownloadLink: '#',
+        mimeType: 'application/pdf',
+        fileSizeBytes: 315000,
+        uploaderId: userMap['bendahara.yayasan@demo.educatech.my.id'],
+        unitId: unitMap['BID_KEUANGAN'],
+        status: 'APPROVED',
+        approvedById: userMap['ketua.yayasan@demo.educatech.my.id'],
+        approvedAt: new Date('2026-10-08T10:00:00Z'),
+      },
+      {
+        documentNumber: '004/NOT/DEMO/XI/2026',
+        title: 'Notulensi Rapat Koordinasi Evaluasi Mutu Semester Ganjil',
+        description: 'Rangkuman keputusan rapat pimpinan bidang dan unit.',
+        category: 'NOTULENSI',
+        mainCategory: 'DOKUMEN',
+        documentYear: 2026,
+        documentDate: new Date('2026-11-18T08:00:00Z'),
+        originalFilename: 'notulensi-evaluasi-demo.pdf',
+        storedFilename: 'demo-doc-004.pdf',
+        gdriveFileId: 'demo-local-004',
+        gdriveWebViewLink: '#',
+        gdriveDownloadLink: '#',
+        mimeType: 'application/pdf',
+        fileSizeBytes: 189000,
+        uploaderId: userMap['sekretaris.yayasan@demo.educatech.my.id'],
+        unitId: unitMap['SATGAS_MONEV'],
+        status: 'APPROVED',
+        approvedById: primaryAdmin.id,
+        approvedAt: new Date('2026-11-19T08:00:00Z'),
+      },
+    ];
+    for (const d of sampleDocs) {
+      await prisma.document.create({ data: d });
+    }
+  }
+
+  console.log('Seeding Connect Suite Demo selesai! Default Superadmin: admin.demo@educatech.my.id');
 }
 
 main()

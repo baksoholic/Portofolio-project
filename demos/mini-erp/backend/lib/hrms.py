@@ -26,16 +26,16 @@ DEFAULT_SETTINGS = {
 }
 
 MOCK_EMPLOYEES = [
-    ("EDU-2011001", "Ahmad Fauzi, S.Pd.", "SDIT EDU", "Guru Kelas", "081234560001", 1500000),
+    ("EDU-2011001", "Ahmad Fauzi, S.Pd.", "SD Nusantara 01", "Guru Kelas", "081234560001", 1500000),
     ("EDU-2012002", "Siti Nurhaliza, S.Pd.I", "TK", "Kepala TK", "081234560002", 2000000),
-    ("EDU-2013003", "Muhammad Rizki", "SMPIT HATHI", "Guru Matematika", "081234560003", 1500000),
-    ("EDU-2014004", "Fatimah Azzahra, S.Psi", "SMAIT", "Guru BK", "081234560004", 1500000),
-    ("EDU-2015005", "Hendra Gunawan", "Yayasan", "Staf Keuangan", "081234560005", 1750000),
-    ("EDU-2016006", "Nur Aisyah, S.Pd.", "SDIT MOTHI", "Wali Kelas 3", "081234560006", 1250000),
-    ("EDU-2017007", "Abdul Rahman, M.Pd.", "SMAIT", "Wakasek Kurikulum", "081234560007", 2500000),
-    ("EDU-2018008", "Dewi Kartika", "RA HK", "Guru RA", "081234560008", 1000000),
-    ("EDU-2019009", "Yusuf Maulana, S.Kom", "SMPIT HATHI", "Guru TIK", "081234560009", 1500000),
-    ("EDU-2020010", "Rina Marlina, S.Pd.", "SDIT EDU", "Guru Bahasa Arab", "081234560010", 1250000),
+    ("EDU-2013003", "Muhammad Rizki", "SMP Nusantara 02", "Guru Matematika", "081234560003", 1500000),
+    ("EDU-2014004", "Fatimah Azzahra, S.Psi", "SMA Nusantara", "Guru BK", "081234560004", 1500000),
+    ("EDU-2015005", "Hendra Gunawan", "Pusat", "Staf Keuangan", "081234560005", 1750000),
+    ("EDU-2016006", "Nur Aisyah, S.Pd.", "SD Nusantara 02", "Wali Kelas 3", "081234560006", 1250000),
+    ("EDU-2017007", "Abdul Rahman, M.Pd.", "SMA Nusantara", "Wakasek Kurikulum", "081234560007", 2500000),
+    ("EDU-2018008", "Dewi Kartika", "PAUD Cendekia", "Guru PAUD", "081234560008", 1000000),
+    ("EDU-2019009", "Yusuf Maulana, S.Kom", "SMP Nusantara 02", "Guru TIK", "081234560009", 1500000),
+    ("EDU-2020010", "Rina Marlina, S.Pd.", "SD Nusantara 01", "Guru Bahasa Arab", "081234560010", 1250000),
 ]
 
 

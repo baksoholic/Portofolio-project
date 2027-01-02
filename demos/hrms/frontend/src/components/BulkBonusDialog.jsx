@@ -206,7 +206,7 @@ export default function BulkBonusDialog({ onDone }) {
                   </div>
                   <div>
                     <Label htmlFor="bulk-bonus-voucher-event" className="text-[10px] font-mono uppercase text-slate-600 mb-1 block">Event / Program</Label>
-                    <Input id="bulk-bonus-voucher-event" value={form.voucher_event_program} onChange={(e) => setForm((f) => ({ ...f, voucher_event_program: e.target.value }))} placeholder="Milad EDU EDU 2026" className="rounded-sm h-8 text-xs" />
+                    <Input id="bulk-bonus-voucher-event" value={form.voucher_event_program} onChange={(e) => setForm((f) => ({ ...f, voucher_event_program: e.target.value }))} placeholder="Contoh: Apresiasi Tahunan 2026" className="rounded-sm h-8 text-xs" />
                   </div>
                   <div>
                     <Label htmlFor="bulk-bonus-voucher-expired" className="text-[10px] font-mono uppercase text-slate-600 mb-1 block">Expired At</Label>

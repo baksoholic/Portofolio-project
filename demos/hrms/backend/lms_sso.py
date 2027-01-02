@@ -443,7 +443,7 @@ def create_lms_routers(db, *, require_superadmin):
             if not emp_id or not full_name or not email:
                 continue
 
-            # Pertahankan nama/kode unit persis (mis. "SDIT MOTHI" tetap "SDIT MOTHI", tidak digabung ke "SDIT")
+            # Pertahankan nama/kode unit persis (mis. "SD Nusantara 02" tetap "SD Nusantara 02", tidak digabung ke "SD")
             unit = str(emp.get("unit") or "").strip()
             position = str(emp.get("jabatan") or "").strip()
 

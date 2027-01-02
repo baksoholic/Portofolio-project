@@ -540,7 +540,7 @@ export default function Login() {
                         type="email"
                         required
                         autoComplete="email"
-                        placeholder="nama@tunas-harapan.sch.id"
+                        placeholder="nama@educatech.my.id"
                         value={cred.email}
                         onChange={(e) => setCred({ ...cred, email: e.target.value })}
                         className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/45 text-sm focus:outline-none focus:bg-white/15 focus:border-emerald-300/60 focus:ring-2 focus:ring-emerald-400/25 transition-all"
@@ -674,7 +674,7 @@ export default function Login() {
                       spellCheck="false"
                       required
                       autoFocus
-                      placeholder="nama@tunas-harapan.sch.id"
+                      placeholder="nama@educatech.my.id"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/45 text-sm focus:outline-none focus:bg-white/15 focus:border-emerald-300/60 focus:ring-2 focus:ring-emerald-400/25"

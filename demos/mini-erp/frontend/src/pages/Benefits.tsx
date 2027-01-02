@@ -76,7 +76,7 @@ export default function Benefits() {
   const activeV = vouchers.filter((v) => v.status === "AKTIF");
   return (
     <div>
-      <PageHeader eyebrow="Edu Mart & HRMS" title="Deposit Bulanan & e-Voucher Belanja" subtitle="Kelola deposit akumulatif pegawai (kecuali unit Sepatan) yang ditagihkan ke unit pendidikan, serta penerbitan e-Voucher sekali pakai." />
+      <PageHeader eyebrow="Edu Mart & HRMS" title="Deposit Bulanan & e-Voucher Belanja" subtitle="Kelola deposit akumulatif pegawai (kecuali cabang yang dikecualikan) yang ditagihkan ke unit pendidikan, serta penerbitan e-Voucher sekali pakai." />
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi testid="ben-kpi-saldo" tone="emerald" label="Total Saldo Deposit Aktif" value={rp(dep?.total_saldo_aktif ?? 0)} />
         <Kpi testid="ben-kpi-elig" label="Pegawai Penerima" value={String(dep?.eligible_count ?? 0)} hint={`Nominal ${rp(dep?.deposit_nominal ?? 50000)}/bln`} />
@@ -115,7 +115,7 @@ export default function Benefits() {
                   </div>
                 </div>
                 <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-xs">
-                  <div className="font-semibold text-slate-700">Unit yang DIKECUALIKAN (mis. lokasi Sepatan):</div>
+                  <div className="font-semibold text-slate-700">Unit yang DIKECUALIKAN (mis. lokasi Cabang B):</div>
                   <div className="flex flex-wrap gap-3">
                     {(dep?.units ?? []).map((u) => (
                       <label key={u} className="flex items-center gap-1.5 text-slate-700">
@@ -124,7 +124,7 @@ export default function Benefits() {
                       </label>
                     ))}
                   </div>
-                  <p className="text-slate-500">Jika belum ada yang dicentang, unit yang mengandung kata "Sepatan" otomatis dikecualikan.</p>
+                  <p className="text-slate-500">Jika belum ada yang dicentang, unit yang mengandung kata "Cabang B" otomatis dikecualikan.</p>
                 </div>
               </div>
             </Panel>
@@ -182,7 +182,7 @@ export default function Benefits() {
                   <SimpleSelect testid="voucher-nominal-select" value={vf.nominal} onChange={(v) => setVf({ ...vf, nominal: v })} options={[["50000", "Rp 50.000"], ["100000", "Rp 100.000"], ["150000", "Rp 150.000"], ["200000", "Rp 200.000"]]} />
                 </Field>
                 <Field label="Berlaku s/d"><Input type="date" value={vf.expired_at} onChange={(e) => setVf({ ...vf, expired_at: e.target.value })} /></Field>
-                <Field label="Program / Event"><Input value={vf.event_program} onChange={(e) => setVf({ ...vf, event_program: e.target.value })} placeholder="Milad / Awal TA" /></Field>
+                <Field label="Program / Event"><Input value={vf.event_program} onChange={(e) => setVf({ ...vf, event_program: e.target.value })} placeholder="Apresiasi / Awal TA" /></Field>
               </div>
               <Button className="mt-4" onClick={() => issueV.mutate()} disabled={!vf.nip_pegawai || !vf.expired_at || issueV.isPending}>
                 <Plus className="size-4" /> Terbitkan e-Voucher

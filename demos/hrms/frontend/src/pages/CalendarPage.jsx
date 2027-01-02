@@ -345,7 +345,7 @@ export default function CalendarPage() {
       const { data } = await api.get("/calendar/detect-tags");
       const list = Array.isArray(data) ? data : [];
       if (list.length === 0) {
-        return toast.info("Belum ditemukan tag seperti [TKIT Samdoy] atau [SDIT MOTI] pada agenda yang ada.");
+        return toast.info("Belum ditemukan tag seperti [TK Nusantara] atau [SD Nusantara 01] pada agenda yang ada.");
       }
       const existingKeys = new Set(colorRules.map(r => r.keyword.toLowerCase()));
       const additions = list
@@ -371,7 +371,7 @@ export default function CalendarPage() {
 
   const addColorRule = () => {
     const kw = newRule.keyword.trim();
-    if (!kw) return toast.error("Isi kata kunci atau tag (mis. [TKIT Samdoy])");
+    if (!kw) return toast.error("Isi kata kunci atau tag (mis. [TK Nusantara])");
     if (colorRules.some(r => r.keyword.toLowerCase() === kw.toLowerCase())) {
       return toast.info("Kata kunci tersebut sudah ada di daftar");
     }
@@ -717,7 +717,7 @@ export default function CalendarPage() {
                   Pewarnaan Otomatis per Tag / Unit
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Beri warna berbeda secara otomatis berdasarkan tag atau kata kunci pada judul agenda (mis. <code className="bg-slate-100 px-1 rounded">[TKIT Samdoy]</code>, <code className="bg-slate-100 px-1 rounded">[SDIT MOTI]</code>, <code className="bg-slate-100 px-1 rounded">RAPAT</code>).
+                  Beri warna berbeda secara otomatis berdasarkan tag atau kata kunci pada judul agenda (mis. <code className="bg-slate-100 px-1 rounded">[TK Nusantara]</code>, <code className="bg-slate-100 px-1 rounded">[SD Nusantara 01]</code>, <code className="bg-slate-100 px-1 rounded">RAPAT</code>).
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -760,7 +760,7 @@ export default function CalendarPage() {
               <Input
                 value={newRule.keyword}
                 onChange={(e) => setNewRule(prev => ({ ...prev, keyword: e.target.value }))}
-                placeholder="Kata kunci / tag (mis. [SMPIT HATHI])"
+                placeholder="Kata kunci / tag (mis. [SMP Nusantara 01])"
                 className="rounded-sm bg-white h-8 text-xs w-64 font-mono"
               />
               <input

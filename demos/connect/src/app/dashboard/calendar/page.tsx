@@ -317,7 +317,7 @@ export default function AcademicCalendarPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] tracking-tight flex items-center gap-2">
             <CalendarDays className="w-6 h-6 text-[#005929]" />
-            Kalender Akademik EDU EDU
+            Kalender Akademik Demo
           </h1>
           <p className="text-xs text-[#6B7280] mt-1">
             Jadwal kegiatan akademik, ujian, hari libur, rapat yayasan, dan deadline pelaporan KPI seluruh unit.
@@ -618,7 +618,7 @@ export default function AcademicCalendarPage() {
                       <p className="text-xs font-bold text-[#1F2937]">{ev.title}</p>
                       <p className="text-[10px] text-[#6B7280] flex items-center gap-1">
                         <Building2 className="w-3 h-3" />
-                        {ev.unit ? ev.unit.name : "Seluruh Unit EDU EDU"}
+                        {ev.unit ? ev.unit.name : "Seluruh Unit Demo"}
                       </p>
                     </button>
                   );
@@ -680,7 +680,7 @@ export default function AcademicCalendarPage() {
               </p>
               <p className="text-[#6B7280]">
                 <strong>Cakupan:</strong>{" "}
-                {selectedEvent.unit ? selectedEvent.unit.name : "Seluruh Unit EDU EDU"}
+                {selectedEvent.unit ? selectedEvent.unit.name : "Seluruh Unit Demo"}
               </p>
               {selectedEvent.description && (
                 <div className="p-3 rounded-xl bg-[#F5F7F6] border border-[#E5E7EB] text-[#1F2937] leading-relaxed">
@@ -778,7 +778,7 @@ export default function AcademicCalendarPage() {
                     disabled={user.role !== "SUPERADMIN"}
                     className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white disabled:bg-gray-100"
                   >
-                    <option value="">Seluruh Unit EDU EDU</option>
+                    <option value="">Seluruh Unit Demo</option>
                     {units.map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.name}

@@ -21,7 +21,7 @@ export function receiptWaText(s: Sale): string {
     `Bayar: ${METODE_LABEL[s.metode] ?? s.metode}`,
     ...(s.poin_didapat > 0 ? [`Poin didapat: +${s.poin_didapat}`] : []),
     "",
-    "Jazakumullah khairan — Edu Mart, Business Division EDU EDU",
+    "Jazakumullah khairan — Edu Mart, Business Division Demo",
   ];
   return lines.join("\n");
 }

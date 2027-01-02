@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 48" role="img" aria-label="ApproveFlow Demo">
   <defs>
-    <linearGradient id="eduGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366F1"/>
-      <stop offset="50%" stop-color="#8B5CF6"/>
-      <stop offset="100%" stop-color="#06B6D4"/>
+    <linearGradient id="eduGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="52%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#06B6D4" />
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="40" height="40" rx="10" fill="url(#eduGrad)"/>
-  <path d="M16 17h16v4H20v4h10v4H20v4h12v4H16V17z" fill="#FFFFFF"/>
-  <text x="56" y="31" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#0F172A">Educatech</text>
+  <rect x="4" y="4" width="40" height="40" rx="10" fill="url(#eduGrad)" />
+  <path d="M16 14h16v4.5H21.5v4h9.5v4.5h-9.5v4.5H32V36H16V14z" fill="#FFFFFF" />
+  <text x="54" y="31" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="21" font-weight="800" fill="#0F172A">ApproveFlow</text>
 </svg>

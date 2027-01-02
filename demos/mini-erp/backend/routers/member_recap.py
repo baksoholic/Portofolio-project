@@ -85,7 +85,7 @@ def render_recap(r: dict) -> tuple[str, str]:
 <div style="font-size:13px;font-weight:bold;margin:14px 0 4px">Barang paling sering dibeli</div>
 <table style="width:100%;border-collapse:collapse;font-size:14px">{rows}</table>
 <p style="font-size:12px;color:#64748B">Rincian setiap struk tersedia di Portal Pegawai → Riwayat Belanja. Jazakumullah khairan.</p></td></tr>
-<tr><td style="padding:12px 24px;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0">Dikirim oleh {escape(EMAIL_FROM_NAME)} · Business Division EDU EDU. Kami tidak pernah meminta kata sandi melalui email.</td></tr>
+<tr><td style="padding:12px 24px;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0">Dikirim oleh {escape(EMAIL_FROM_NAME)} · Business Division Demo. Kami tidak pernah meminta kata sandi melalui email.</td></tr>
 </table></td></tr></table>"""
     return subject, html
 

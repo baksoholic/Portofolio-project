@@ -197,7 +197,7 @@ export default function MoodTrackerWidget({ userName }: { userName: string }) {
               </div>
 
               <p className="text-[11px] text-center text-[#6B7280]">
-                Pilihan mood Anda tercatat dalam rekap harian tim EDU EDU.
+                Pilihan mood Anda tercatat dalam rekap harian tim demo.
               </p>
             </div>
           </div>

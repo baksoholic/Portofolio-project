@@ -13,7 +13,7 @@ TZ = ZoneInfo(os.environ.get("APP_TZ", "Asia/Jakarta"))
 UNITS = ["MART", "KATERING", "FINANCE", "BIMBEL", "PANAHAN", "FUTSAL"]
 UNIT_LABEL = {"MART": "Edu Mart", "KATERING": "Katering", "FINANCE": "Finance", "BIMBEL": "Bimbel",
               "PANAHAN": "Sekolah Panahan", "FUTSAL": "Sekolah Futsal"}
-UNIT_KERJA = ["TK", "RA HK", "SDIT MOTHI", "SDIT EDU", "SMPIT HATHI", "SMAIT", "Yayasan"]
+UNIT_KERJA = ["TK", "PAUD Cendekia", "SD Nusantara 02", "SD Nusantara 01", "SMP Nusantara 02", "SMA Nusantara", "Pusat"]
 
 
 def now() -> datetime:

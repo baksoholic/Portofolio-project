@@ -182,7 +182,7 @@ export default function OfflineTrainings() {
               <input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="mis. Aula Utama EDU EDU"
+                placeholder="mis. Aula Utama Demo"
                 className={cn(inputCls, "mt-1")}
                 data-testid="offline-location-input"
               />

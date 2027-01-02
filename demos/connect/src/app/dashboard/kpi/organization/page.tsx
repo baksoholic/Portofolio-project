@@ -104,7 +104,7 @@ export default function OrganizationAndPeriodPage() {
           Struktur Organisasi & Periode Penilaian
         </h1>
         <p className="text-xs text-gray-500 mt-1">
-          Kelola hierarki Bidang, Satgas, Unit Sekolah EDU EDU serta Tahun Pelajaran KPI.
+          Kelola hierarki Bidang, Satgas, Unit Sekolah Demo serta Tahun Pelajaran KPI.
         </p>
       </div>
 

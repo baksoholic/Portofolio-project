@@ -57,7 +57,7 @@ export default function MasterUnits() {
         <ShieldCheck className="size-4 shrink-0 text-brand" />
         <span>
           Setiap kali pegawai ditarik melalui <strong>Tarik dari HRMS</strong> atau login SSO HRMS, unit mereka (misalnya{" "}
-          <span className="font-mono font-semibold text-foreground">SDIT MOTHI</span>,{" "}
+          <span className="font-mono font-semibold text-foreground">SD Nusantara 01</span>,{" "}
           <span className="font-mono font-semibold text-foreground">TKIT</span>,{" "}
           <span className="font-mono font-semibold text-foreground">SDIT</span>,{" "}
           <span className="font-mono font-semibold text-foreground">SMPIT</span>,{" "}

@@ -100,7 +100,8 @@ async def main():
 asyncio.run(main())
 PY
 
-  # HRMS ABK template seed (admin & demo accounts sudah auto-seed saat startup)
+  # HRMS demo branding & sample employees/announcements/events + ABK template seed
+  docker exec demo_hrms_backend python seed_demo.py || true
   docker exec demo_hrms_backend python seed_abk.py || true
 fi
 

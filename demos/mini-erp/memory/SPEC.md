@@ -1,4 +1,4 @@
-# Mini ERP Unit Usaha EDU EDU — Living Spec
+# Mini ERP Unit Usaha Demo — Living Spec
 
 Indonesian-language ERP for 3 business lines: Edu Mart (POS/retail), Katering Internal (pegawai & siswa),
 Finance (pembiayaan barang pegawai) + fixed assets + integrated accounting + HRMS integration (hrms.educatech.my.id).

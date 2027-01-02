@@ -33,7 +33,7 @@ api_router = APIRouter(prefix="/api")
 
 @api_router.get("/")
 async def root():
-    return {"message": "Mini ERP Unit Usaha EDU EDU"}
+    return {"message": "Mini ERP Unit Usaha Demo"}
 
 
 for r in (auth, mart, katering, finance, hrms, accounting, portal, reports_extra, division, member_recap, benefits):
